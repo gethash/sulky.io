@@ -1,0 +1,314 @@
+{{- /*
+The release this page shows comes from data/release.json, written by
+scripts/release-json.sh from the latest GitHub release of gethash/sulky. No
+file (or one without a version) means "no release yet": the page shows how to
+build from source instead. Schema:
+
+  {
+    "version":    "0.3.0",                   plain version, without the v
+    "tag":        "v0.3.0",                  git tag; defaults to "v" + version
+    "date":       "2026-12-20",              publishing date of the release
+    "prerelease": false,
+    "url":        "https://github.com/gethash/sulky/releases/tag/v0.3.0",
+    "notes":      "Markdown, as on the release page",
+    "assets": [                              every asset of the release
+      { "name": "sulky-0.3.0.dmg", "size": 12345678,
+        "sha256": "hex, from the release's SHA256SUMS; empty when not listed there",
+        "url": "https://github.com/gethash/sulky/releases/download/v0.3.0/sulky-0.3.0.dmg" }
+    ],
+    "older": [                               earlier releases, newest first
+      { "version": "0.2.0", "tag": "v0.2.0", "date": "2026-11-01",
+        "url": "https://github.com/gethash/sulky/releases/tag/v0.2.0", "prerelease": false }
+    ]
+  }
+*/ -}}
+{{ define "main" }}
+{{- $rel := hugo.Data.release }}
+{{- $released := false }}
+{{- if and $rel $rel.version }}{{ $released = true }}{{ end }}
+{{- $ver := "" }}{{ $tag := "" }}{{ $date := "" }}{{ $relURL := "" }}
+{{- $dmgName := "" }}{{ $dmgURL := "" }}{{ $dmgSize := "" }}
+{{- if $released }}
+  {{- $ver = $rel.version }}
+  {{- $tag = $rel.tag | default (printf "v%s" $ver) }}
+  {{- $date = $rel.date | dateFormat "2 January 2006" }}
+  {{- $relURL = $rel.url | default (printf "%s/releases/tag/%s" site.Params.repo $tag) }}
+  {{- $dmgName = printf "sulky-%s.dmg" $ver }}
+  {{- $dmgURL = printf "%s/releases/download/%s/%s" site.Params.repo $tag $dmgName }}
+  {{- range $rel.assets }}
+    {{- if strings.HasSuffix .name ".dmg" }}
+      {{- $dmgName = .name }}{{ $dmgURL = .url | default $dmgURL }}
+      {{- with .size }}{{ $dmgSize = printf "%.1f MB" (div (float .) 1000000) }}{{ end }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+
+{{- /* src: README.md § Install, update, uninstall (use one way per machine); docs/development.md § Releasing (version, dmg, zip, SHA256SUMS, tag v<version>) */ -}}
+<section class="wrap sect hero" style="--pt: 72px; --pb: 56px; --gap: 32px; display: flex; flex-direction: column;">
+<h1 class="disp h1" style="max-width: 980px;">download sulky</h1>
+<p class="lead" style="max-width: 760px;">The Mac app brings the daemon and the command line along; the command line also comes from Homebrew, from source, or, on Linux, as an archive. Use one way per machine: the app and <span class="code">sulky install</span> refuse to run the daemon next to each other.</p>
+
+{{ if $released }}
+<dl class="facts" style="margin: 0;">
+<div><dt class="k">version</dt><dd class="v">{{ $ver }}</dd></div>
+<div><dt class="k">released</dt><dd class="v">{{ $date }}</dd></div>
+<div><dt class="k">the app needs</dt><dd class="v">macOS 26 · Apple silicon</dd></div>
+<div><dt class="k">release notes</dt><dd class="v"><a href="#notes" class="link">what changed</a></dd></div>
+</dl>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px;">
+<a href="{{ $dmgURL }}" class="btn">download {{ $dmgName }}</a>
+<span class="small c-dim">{{ with $dmgSize }}{{ . }} · {{ end }}signed, notarized · <a href="#checksums" class="link">SHA256 below</a></span>
+</div>
+<nav aria-label="On this page" class="jump brand" style="display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 14px; font-weight: 500;">
+<a href="#mac">mac app</a><a href="#homebrew">command line from Homebrew</a><a href="#linux">linux</a><a href="#source">from source</a><a href="#checksums">checksums</a><a href="#notes">release notes</a>
+</nav>
+{{ end }}
+
+{{ if not $released }}
+{{- /* src: docs/development.md § Building the app ("until the first one is published, build it yourself"); docs/guide/linux.md § Install; README.md § Install */ -}}
+<div class="term" style="max-width: 760px;"><div class="pad">
+<div class="ln"><span class="c-yellow b">!</span> sulky has no release yet – build it from source, or watch the repository</div>
+</div></div>
+<p class="prose" style="max-width: 760px;">There is no published version, so there is no download, no Homebrew formula to install and no Linux archive. Until the first release, build sulky yourself: the command line in a minute, the Mac app with Xcode. The steps are below. When a release exists, this page shows its version, date, files and SHA256 checksums.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px;">
+<a href="#source" class="btn">build from source</a>
+<a href="https://github.com/gethash/sulky/releases" class="link">releases on GitHub</a>
+<a href="https://github.com/gethash/sulky" class="link">watch the repository</a>
+</div>
+{{ end }}
+</section>
+
+{{ if $released }}
+{{- /* src: README.md § The app; docs/guide/app.md (first start); packaging/homebrew/Casks/sulky-app.rb (depends_on arm64, tahoe, node; auto_updates; binary); docs/development.md § Releasing (Sparkle, appcast) */ -}}
+<section id="mac" class="wrap sect" style="--pt: 48px; --pb: 72px; --gap: 32px; display: flex; flex-direction: column;">
+<hr class="hr-strong">
+<div class="sec">
+<div style="display: flex; flex-direction: column; gap: 20px;">
+<h2 class="disp h2">the mac app</h2>
+<p class="prose">Brings the daemon and the command line along. Open the disk image, drag sulky to Applications, open it.</p>
+<dl class="defs">
+<dt>file</dt><dd><span class="code">{{ $dmgName }}</span>{{ with $dmgSize }} · {{ . }}{{ end }}</dd>
+<dt>needs</dt><dd>macOS 26 (Tahoe) or later on Apple silicon</dd>
+<dt>signed</dt><dd>with a Developer ID and notarized by Apple</dd>
+<dt>updates</dt><dd>The app checks once a day and asks before it installs. Updates come from the latest GitHub release, signed with sulky's EdDSA key (Sparkle).</dd>
+</dl>
+</div>
+<div style="display: flex; flex-direction: column; gap: 28px;">
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<p class="lbl">or with Homebrew</p>
+<pre class="cmd">brew trust --tap gethash/tap
+brew install --cask gethash/tap/sulky-app</pre>
+<p class="small c-dim" style="margin: 0;">The tap is a third-party tap, which Homebrew asks you to trust once. The cask also installs Node.js (Claude Code's adapter runs through <span class="code">npx</span>) and links the command line as <span class="code">$(brew --prefix)/bin/sulky</span>. The app updates itself either way; <span class="code">brew upgrade</span> leaves it alone.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<p class="lbl">first start</p>
+<pre class="steps c-dim"><span class="c-ink">sulky</span> opens
+ ┌ registers the daemon as a login item <span class="c-dim">(macOS asks to run it in the background)</span>
+ ├ saves your shell's PATH for it
+ ├ offers to link the command line into /usr/local/bin
+ └ checks the machine, like <span class="c-ink">sulky doctor</span></pre>
+<p class="small c-dim" style="margin: 0;">Quitting the app leaves the daemon running, and your agents with it; <span class="key sm">⌥⌘Q</span> stops the daemon too.</p>
+</div>
+</div>
+</div>
+</section>
+
+{{- /* src: README.md § The CLI from Homebrew; packaging/homebrew/Formula/sulky.rb (depends_on go build; builds ./cmd/sulky); README.md (brew upgrade sulky and sulky install again) */ -}}
+<section id="homebrew" class="wrap sect" style="--pt: 48px; --pb: 72px; --gap: 32px; display: flex; flex-direction: column;">
+<hr class="hr-strong">
+<div class="sec">
+<div style="display: flex; flex-direction: column; gap: 20px;">
+<h2 class="disp h2">the command line from Homebrew</h2>
+<p class="prose">The daemon, the shims and the terminal UI, without the app. Homebrew builds them from the release's source, so it needs Go to do that.</p>
+<dl class="defs">
+<dt>needs</dt><dd>git 2.31 or later, and the agents you want to run</dd>
+<dt>runs as</dt><dd>a launchd agent, started by <span class="code">sulky install</span></dd>
+<dt>updates</dt><dd><span class="code">brew upgrade sulky</span>, then <span class="code">sulky install</span> again</dd>
+</dl>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<pre class="cmd">brew trust --tap gethash/tap
+brew install gethash/tap/sulky
+sulky install</pre>
+<p class="small c-dim" style="margin: 0;">Running sessions keep running through an update: the new daemon reattaches them. <span class="code c-ink">sulky doctor</span> checks what is missing and says how to fix it.</p>
+</div>
+</div>
+</section>
+
+{{- /* src: docs/guide/linux.md § Requirements, § Install, § Keep running after logout, § Check it; Makefile (dist) */ -}}
+<section id="linux" class="wrap sect" style="--pt: 48px; --pb: 72px; --gap: 32px; display: flex; flex-direction: column;">
+<hr class="hr-strong">
+<div class="sec">
+<div style="display: flex; flex-direction: column; gap: 20px;">
+<h2 class="disp h2">linux</h2>
+<p class="prose">Headless: the daemon, the command line and the terminal UI as a systemd user unit. You reach them over SSH, and notifications go out through ntfy. There is no Linux GUI.</p>
+<dl class="defs">
+<dt>needs</dt><dd>Linux with systemd (<span class="code">systemctl --user</span> works in your SSH login), amd64 or arm64; git 2.31 or later</dd>
+<dt>files</dt><dd><span class="code">sulky-{{ $tag }}-linux-amd64.tar.gz</span><br><span class="code">sulky-{{ $tag }}-linux-arm64.tar.gz</span><br><span class="c-dim small">uname -m says x86_64 for amd64, aarch64 for arm64</span></dd>
+<dt>binary</dt><dd>static, no cgo, so the C library does not matter</dd>
+</dl>
+<p class="small c-dim" style="margin: 0;">Put the binary on the PATH that a plain <span class="code">ssh host &lt;command&gt;</span> sees, such as <span class="code">/usr/local/bin</span>. <a class="link" href="https://github.com/gethash/sulky/blob/main/docs/guide/linux.md">The full Linux guide</a> covers harness logins, ntfy and SSH access.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 28px;">
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<p class="lbl">1 · download, check, install</p>
+<pre class="cmd">v={{ $tag }} arch=amd64
+curl -fLO https://github.com/gethash/sulky/releases/download/$v/sulky-$v-linux-$arch.tar.gz
+curl -fLO https://github.com/gethash/sulky/releases/download/$v/SHA256SUMS
+sha256sum --ignore-missing -c SHA256SUMS
+tar -xzf sulky-$v-linux-$arch.tar.gz
+sudo install -m 755 sulky-$v-linux-$arch/sulky /usr/local/bin/sulky
+sulky --version</pre>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<p class="lbl">2 · the daemon, as the user the agents run as</p>
+<pre class="cmd">sulky install</pre>
+<p class="small c-dim" style="margin: 0;">Writes <span class="code">~/.config/systemd/user/sulky.service</span>, enables and starts it, and saves this shell's PATH so the daemon finds <span class="code">npx</span> and your agents. Stopping or restarting the unit ends the daemon only, never the agents it started.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<p class="lbl">3 · keep it running after you log out</p>
+<pre class="cmd">loginctl enable-linger
+loginctl show-user $USER --property=Linger     # Linger=yes</pre>
+<p class="small c-dim" style="margin: 0;">Without linger, systemd stops the daemon and every session when your last SSH connection ends. Where polkit does not allow it: <span class="code">sudo loginctl enable-linger $USER</span>.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<p class="lbl">4 · check it</p>
+<pre class="cmd">sulky doctor</pre>
+<p class="small c-dim" style="margin: 0;">Checks the daemon started by systemd, linger, the PATH, git, the agents and ntfy, and warns while linger is off.</p>
+</div>
+</div>
+</div>
+</section>
+{{ end }}
+
+{{- /* src: docs/development.md § The CLI from source, § Building the app; Makefile (build, dist) */ -}}
+<section id="source" class="wrap sect" style="--pt: 48px; --pb: 72px; --gap: 32px; display: flex; flex-direction: column;">
+<hr class="hr-strong">
+<div class="sec">
+<div style="display: flex; flex-direction: column; gap: 20px;">
+<h2 class="disp h2">from source</h2>
+<p class="prose">The command line needs Go. It runs on macOS and Linux, and builds the same binary the releases ship. The Mac app also needs Xcode.</p>
+<dl class="defs">
+<dt>needs</dt><dd>Go (the version in <span class="code">go.mod</span>) and git 2.31 or later; Xcode for the app</dd>
+<dt>updates</dt><dd>Build again, then run <span class="code">sulky install</span> again to restart the daemon. Running sessions are not interrupted.</dd>
+</dl>
+</div>
+<div style="display: flex; flex-direction: column; gap: 28px;">
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<p class="lbl">clone and build</p>
+<pre class="cmd">git clone https://github.com/gethash/sulky.git
+cd sulky
+make build                  # → bin/sulky
+bin/sulky install           # install the user service and save this shell's PATH</pre>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<p class="lbl">or with Go on the PATH</p>
+<pre class="cmd">go install github.com/gethash/sulky/cmd/sulky@latest    # → $(go env GOPATH)/bin/sulky
+sulky install</pre>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<p class="lbl">the mac app, signed with your own development identity</p>
+<pre class="cmd">make app                      # → macos/build/sulky.app</pre>
+<p class="small c-dim" style="margin: 0;"><span class="code">make dist</span> builds the Linux archives. Everything else is in <a class="link" href="https://github.com/gethash/sulky/blob/main/docs/development.md">Developing sulky</a>.</p>
+</div>
+</div>
+</div>
+</section>
+
+{{ if $released }}
+{{- /* src: docs/development.md § Releasing (release.sh writes SHA256SUMS over the dmg and the zip; appcast.xml; gh release create); Makefile (dist: SHA256SUMS over the archives); docs/guide/linux.md § Install; packaging/homebrew/Casks/sulky-app.rb (sha256) */ -}}
+<section id="checksums" class="wrap sect" style="--pt: 48px; --pb: 72px; --gap: 32px; display: flex; flex-direction: column;">
+<hr class="hr-strong">
+<div style="display: flex; flex-wrap: wrap; gap: 24px 64px; justify-content: space-between;">
+<h2 class="disp h2" style="max-width: 600px;">check what you downloaded</h2>
+<p class="prose" style="max-width: 560px;">Every file of the release with its SHA256, and the one line that checks it. Homebrew checks the disk image itself: the cask carries its checksum.</p>
+</div>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th scope="col" style="width: 34%;">file</th><th scope="col" style="width: 30%;">what it is</th><th scope="col">SHA256</th></tr></thead>
+<tbody>
+{{ range $rel.assets }}
+{{- $n := .name }}
+<tr><td class="mono">{{ $n }}</td><td>
+{{- if strings.HasSuffix $n ".dmg" }}the Mac app
+{{- else if strings.HasSuffix $n "linux-amd64.tar.gz" }}Linux, x86_64
+{{- else if strings.HasSuffix $n "linux-arm64.tar.gz" }}Linux, aarch64
+{{- else if strings.HasSuffix $n ".zip" }}the app, for its updater; you don't need it
+{{- else if eq $n "appcast.xml" }}the updater's feed, signed with sulky's EdDSA key
+{{- else if eq $n "SHA256SUMS" }}the lines above, for <span class="code">-c</span>
+{{- end }}</td>
+{{- if .sha256 }}<td class="sha">{{ .sha256 }}</td>
+{{- else if eq $n "SHA256SUMS" }}<td class="c-dim">–</td>
+{{- else }}<td class="c-dim">not in SHA256SUMS</td>{{ end }}</tr>
+{{ end }}
+</tbody>
+</table>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 24px 64px; align-items: start;">
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<p class="lbl">macOS</p>
+<pre class="cmd">shasum -a 256 --ignore-missing -c SHA256SUMS</pre>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<p class="lbl">linux</p>
+<pre class="cmd">sha256sum --ignore-missing -c SHA256SUMS</pre>
+</div>
+</div>
+<p class="small c-dim" style="margin: 0; max-width: 760px;">Each file you check should say <span class="code c-ink">OK</span>. If one says <span class="code c-ink">FAILED</span>, delete it and download it again; compare its SHA256 with the table above before you open it.</p>
+</section>
+
+{{- /* src: docs/development.md § Releasing (notes in the appcast item from sulky-<version>.md; pre-releases stay out of the appcast and the tap; gh release create --prerelease) */ -}}
+<section id="notes" class="wrap sect" style="--pt: 48px; --pb: 96px; --gap: 32px; display: flex; flex-direction: column;">
+<hr class="hr-strong">
+<div class="sec">
+<div style="display: flex; flex-direction: column; gap: 20px;">
+<h2 class="disp h2">release notes</h2>
+<p class="prose">Each release carries its own notes on GitHub; the app's updater shows the same text before it installs.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 28px;">
+<a href="{{ $relURL }}" class="link">notes for {{ $ver }}</a>
+<a href="https://github.com/gethash/sulky/releases" class="link">all releases on GitHub</a>
+</div>
+{{ with $rel.older }}
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<p class="lbl">earlier releases</p>
+<ul class="know prose" style="max-width: 760px; padding-left: 20px; margin: 0;">
+{{ range first 8 . }}<li><a href="{{ .url | default (printf "%s/releases/tag/%s" site.Params.repo (.tag | default (printf "v%s" .version))) }}" class="link">{{ .version }}</a> <span class="c-dim">· {{ .date | dateFormat "2 January 2006" }}{{ if .prerelease }} · pre-release{{ end }}</span></li>
+{{ end }}</ul>
+</div>
+{{ end }}
+<p class="small c-dim" style="margin: 0;">Pre-releases, such as <span class="code">{{ $ver }}-rc1</span>, are marked as such on GitHub and stay out of the updater and the tap.</p>
+</div>
+<div class="term"><div class="pad">
+<div class="ln c-dim">release notes · where the text of a release goes</div>
+<div class="rule"></div>
+<div class="ln b">sulky {{ $ver }} · {{ $date }}</div>
+<div class="ln"> </div>
+{{ with $rel.notes }}<div class="notes">{{ . | markdownify }}</div>{{ else }}<div class="ln c-dim">this release has no notes; see it on GitHub</div>{{ end }}
+</div></div>
+</div>
+</section>
+{{ end }}
+
+{{ if not $released }}
+{{- /* src: docs/development.md § Building the app, § Releasing; docs/guide/linux.md § Install */ -}}
+<section id="notes" class="wrap sect" style="--pt: 48px; --pb: 96px; --gap: 32px; display: flex; flex-direction: column;">
+<hr class="hr-strong">
+<div class="sec">
+<div style="display: flex; flex-direction: column; gap: 20px;">
+<h2 class="disp h2">when there is a release</h2>
+<p class="prose">A release will bring a disk image for the Mac app, archives for Linux on amd64 and arm64, a Homebrew cask and formula, and a SHA256 for every file. Its notes will be on GitHub.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 28px;">
+<a href="https://github.com/gethash/sulky/releases" class="link">releases on GitHub</a>
+<a href="https://github.com/gethash/sulky" class="link">source on GitHub</a>
+</div>
+</div>
+<div class="term"><div class="pad">
+<div class="ln c-dim">releases</div>
+<div class="rule"></div>
+<div class="ln c-dim">none yet</div>
+</div></div>
+</div>
+</section>
+{{ end }}
+
+{{ end }}

@@ -1,0 +1,212 @@
+{{ define "main" }}
+
+<section class="wrap sect hero" style="--pt: 72px; --pb: 64px; --gap: 32px; display: flex; flex-direction: column;">
+<h1 class="disp h1" style="max-width: 980px;">how work moves through sulky</h1>
+<p class="lead" style="max-width: 720px;">Four everyday flows, drawn the way sulky draws its own screens: who acts, the key they press, the step it adds to the trail, and the state the workspace is left in.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 36px; font-size: 14px;" class="c-dim">
+<span><span class="b c-ink">you</span>, <span class="c-ink">sulky</span> or the agent, by its harness</span>
+<span style="display: flex; align-items: center; gap: 8px;"><span class="key sm">a</span> the key that does it</span>
+<span class="mono">┌ ├ └ a run of steps</span>
+<span>states in their word and color: <span class="c-sig">approval</span> <span class="c-cyan">waiting</span> <span class="c-green">running</span> <span class="c-blue">handed off</span></span>
+</div>
+</section>
+
+<section class="wrap sect" style="--pt: 48px; --pb: 96px; --gap: 32px; display: flex; flex-direction: column;">
+<hr class="hr-strong">
+<div style="display: flex; flex-wrap: wrap; gap: 24px 64px; justify-content: space-between;">
+<h2 class="disp h2" style="max-width: 600px;">a task, from prompt to pull request</h2>
+<p class="prose" style="max-width: 560px;">One workspace, one agent, one approval. The right column is the same step on the command line, for scripts and for when you are on a server.</p>
+</div>
+<div style="overflow-x: auto;">
+<div class="trail">
+<div class="row head"><span>who</span><span>key</span><span>step</span><span>state</span><span>or</span></div>
+<div class="row"><span class="b">you</span><span><span class="key sm">N</span></span><span><span class="c-cyan b">»</span> Round VAT per order instead of per line item</span><span><br></span><span class="c-dim">sulky ws new shop round-vat "Round VAT…"</span></div>
+<div class="row"><span class="c-dim">sulky</span><span><br></span><span class="c-dim"> ┌ worktrees on sulky/round-vat from main, in site and api</span><span><br></span><span><br></span></div>
+<div class="row"><span class="c-dim">sulky</span><span><br></span><span class="c-dim"> ├ ports 20040–20049 · copies .env</span><span><br></span><span><br></span></div>
+<div class="row"><span class="c-dim">sulky</span><span><br></span><span class="c-dim"> └ setup: npm ci <span class="c-green">✓</span> 38s</span><span class="c-dim">starting</span><span><br></span></div>
+<div class="row phase"><span class="c-dim">Claude</span><span><br></span><span class="c-dim"> ┌ Read src/cart/tax.ts</span><span class="c-green">running</span><span><br></span></div>
+<div class="row"><span class="c-dim">Claude</span><span><br></span><span class="c-dim"> ├ Edit src/cart/round.ts</span><span><br></span><span><br></span></div>
+<div class="row"><span class="c-dim">Claude</span><span><br></span><span><span class="c-dim"> └ </span><span class="c-sig b">⏸ Run npm test -- --watch=false</span></span><span class="c-sig b">approval</span><span class="c-dim">sulky inbox</span></div>
+<div class="row"><span class="b">you</span><span><span class="key sm">a</span></span><span><span class="c-green">   ✓</span> allowed once</span><span class="c-green">running</span><span class="c-dim">sulky approve k3v7q2m4x8ab:17</span></div>
+<div class="row"><span class="c-dim">Claude</span><span><br></span><span class="c-dim">· turn ended after 1m 12s · 2 files</span><span class="c-cyan">waiting</span><span><br></span></div>
+<div class="row phase"><span class="b">you</span><span><span class="key sm">d</span></span><span>turn 1 · 2 files <span class="c-green">+12</span> <span class="c-red">−3</span></span><span><br></span><span class="c-dim">sulky ws diff shop/round-vat</span></div>
+<div class="row"><span class="b">you</span><span><span class="key sm">C</span></span><span>commit · <span class="c-dim">Assisted-by: Claude Opus 5.5</span></span><span><br></span><span class="c-dim">sulky ws commit shop/round-vat -m "…"</span></div>
+<div class="row"><span class="b">you</span><span><span class="key sm">P</span></span><span><span class="c-green">✓</span> pushed sulky/round-vat · PR #57 open</span><span><br></span><span class="c-dim">sulky ws pr shop/round-vat</span></div>
+<div class="row phase"><span class="c-dim">sulky</span><span><br></span><span class="c-dim">landed in PR #57 – w cleans up</span><span><br></span><span><br></span></div>
+<div class="row"><span class="b">you</span><span><span class="key sm">w</span></span><span>archived · branch deleted · <span class="c-dim">its history stays</span></span><span class="c-dim">idle</span><span class="c-dim">sulky ws prune --yes</span></div>
+</div>
+</div>
+<ul class="know prose c-dim" style="max-width: 760px; padding-left: 20px; margin: 0;">
+<li>A policy can answer the approval before it reaches you; chained shell commands are never allowed by a rule.</li>
+<li>Before archiving, sulky runs a dry run and names what would be lost. Uncommitted work refuses it unless you force it.</li>
+</ul>
+</section>
+
+<section class="wrap sect" style="--pt: 48px; --pb: 96px; --gap: 32px; display: flex; flex-direction: column;">
+<hr class="hr-strong">
+<div style="display: flex; flex-wrap: wrap; gap: 24px 64px; justify-content: space-between;">
+<h2 class="disp h2" style="max-width: 600px;">a planner hands work to other agents</h2>
+<p class="prose" style="max-width: 560px;">Claude on an expensive model plans the coupon rework and proposes two workspaces on cheaper agents. Each lane is one workspace over the same quarter hour, as the Activity view draws it.</p>
+</div>
+<div style="overflow-x: auto;">
+<div class="lanes">
+<div class="lane">
+<div class="lbl"><span class="b">you</span></div>
+<div class="track">
+<span class="key sm kmk" style="left: 18%;">y</span>
+<span class="key sm kmk" style="left: 21%;">y</span>
+<span class="key sm kmk" style="left: 61%;">a</span>
+<span class="tag" style="left: 23%;">start both proposals</span>
+<span class="tag" style="left: 63%;">allow the test run</span>
+</div>
+</div>
+<div class="lane">
+<div class="lbl"><span class="b">Plan the coupon rework</span><span class="c-dim small">Claude Code · Opus 5.5</span></div>
+<div class="track">
+<span class="seg" style="left: 0%; width: 100%; background: var(--green);"></span>
+<span class="tag" style="left: 1%;">proposes 2 workspaces</span>
+<span class="tag" style="left: 30%;">waits for 2 workspaces</span>
+<span class="tag" style="left: 84%;">reads their answers</span>
+</div>
+</div>
+<div class="lane">
+<div class="lbl"><span class="b">Coupon tests</span><span class="c-dim small">OpenCode · Sonnet 5.5</span></div>
+<div class="track">
+<span class="seg" style="left: 18%; width: 37%; background: var(--green);"></span>
+<span class="seg" style="left: 55%; width: 6%; background: var(--signal);"></span>
+<span class="mk c-sig" style="left: 55%;">◆</span>
+<span class="seg" style="left: 61%; width: 19%; background: var(--green);"></span>
+<span class="mk" style="left: 80%;">○</span>
+<span class="tag" style="left: 56%;">approval</span>
+</div>
+</div>
+<div class="lane">
+<div class="lbl"><span class="b">Coupon docs</span><span class="c-dim small">Codex · gpt-5.5-codex</span></div>
+<div class="track">
+<span class="seg" style="left: 21%; width: 49%; background: var(--green);"></span>
+<span class="mk c-ink" style="left: 66%;">●</span>
+<span class="mk" style="left: 70%;">○</span>
+<span class="tag" style="left: 62%;">commit</span>
+</div>
+</div>
+<div class="axis"><span><br></span><div class="ticks"><span style="left: 0%;">14:00</span><span style="left: 25%;">14:05</span><span style="left: 50%;">14:10</span><span style="left: 75%;">14:15</span><span style="left: 97%;">now</span></div></div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr)); gap: 32px 64px; align-items: start;">
+<div class="term screen"><div class="pad">
+<div class="ln c-dim">the planner's transcript</div>
+<div class="rule"></div>
+<div class="ln c-cyan b">» Rework coupons: per-user limits, tests, docs. Split it up.</div>
+<div class="ln c-dim"> ┌ Proposed workspace coupon-tests · OpenCode · sonnet-5.5</div>
+<div class="ln c-dim"> ├ Proposed workspace coupon-docs · Codex · gpt-5.5-codex</div>
+<div class="ln c-dim"> ├ Waited for 2 workspaces</div>
+<div class="ln c-dim"> │ coupon-docs ended its turn · coupon-tests ended its turn</div>
+<div class="ln c-dim"> ├ Read the answer of coupon-tests</div>
+<div class="ln c-dim"> ├ Read the answer of coupon-docs</div>
+<div class="ln c-dim"> └ Edit api/coupons/limits.go</div>
+</div></div>
+<div style="display: flex; flex-direction: column; gap: 16px;">
+<p class="prose">The planner gets six tools from sulky: <span class="code">harnesses</span>, <span class="code">start_workspace</span>, <span class="code">workspaces</span>, <span class="code">send_prompt</span>, <span class="code">wait</span> and <span class="code">read_answer</span>. What a start does is the project's choice:</p>
+<table class="tbl" style="width: 100%;">
+<thead><tr><th scope="col" style="width: 26%;">agent_workspaces</th><th scope="col" style="width: 74%;">what start_workspace does</th></tr></thead>
+<tbody>
+<tr><td class="mono">propose</td><td>The default. The proposal waits in your inbox; you start it, change its agent, or decline it with a reason.</td></tr>
+<tr><td class="mono">start</td><td>The workspace starts at once, up to <span class="code">max_agent_workspaces</span> at a time (3 by default); the rest wait as proposals.</td></tr>
+<tr><td class="mono">off</td><td>The planner gets none of the six tools.</td></tr>
+</tbody>
+</table>
+<p class="small c-dim" style="margin: 0;">While the planner waits on a workspace, that workspace's question stays out of your inbox: the planner will answer it. Approvals, errors and rate limits still reach you.</p>
+</div>
+</div>
+</section>
+
+<section class="wrap sect" style="--pt: 48px; --pb: 96px; --gap: 32px; display: flex; flex-direction: column;">
+<hr class="hr-strong">
+<div style="display: flex; flex-wrap: wrap; gap: 24px 64px; justify-content: space-between;">
+<h2 class="disp h2" style="max-width: 600px;">hand off to the native CLI, take it back</h2>
+<p class="prose" style="max-width: 560px;">For what the Agent Client Protocol can't carry, like Claude's questions with choices or rewinding in place, the session moves to the harness's own command line and comes back with its conversation.</p>
+</div>
+<div style="overflow-x: auto;">
+<div class="lanes">
+<div class="lane">
+<div class="lbl"><span class="b">you</span></div>
+<div class="track">
+<span class="key sm kmk" style="left: 30%;">H</span>
+<span class="key sm kmk" style="left: 76%;">R</span>
+<span class="tag" style="left: 32%;">hand off, after a confirm</span>
+<span class="tag" style="left: 78%;">reclaim</span>
+</div>
+</div>
+<div class="lane">
+<div class="lbl"><span class="b">Fix login redirect</span><span class="c-dim small">Claude Code · Opus 5.5</span></div>
+<div class="track">
+<span class="seg" style="left: 0%; width: 30%; background: var(--green);"></span>
+<span class="seg" style="left: 30%; width: 46%; background: var(--blue);"></span>
+<span class="seg" style="left: 76%; width: 24%; background: var(--green);"></span>
+<span class="tag" style="left: 1%;">running</span>
+<span class="tag" style="left: 32%; color: var(--blue);">handed off · → claude --resume 9f2c41e8…</span>
+<span class="tag" style="left: 78%;">running</span>
+</div>
+</div>
+<div class="lane">
+<div class="lbl"><span class="b">your terminal</span><span class="c-dim small">claude</span></div>
+<div class="track">
+<span class="seg" style="left: 31%; width: 44%; background: var(--ink);"></span>
+<span class="tag" style="left: 32%;">you pick from Claude's choices, then quit</span>
+</div>
+</div>
+</div>
+</div>
+<ul class="know prose c-dim" style="max-width: 760px; padding-left: 20px; margin: 0;">
+<li>While a session is handed off, sulky sends it nothing; its pane says <span class="code c-ink">R takes it back into sulky</span>.</li>
+<li>Each harness resumes its own way: <span class="code">claude --resume</span>, <span class="code">opencode --session</span>, <span class="code">codex resume</span>, <span class="code">agy --conversation</span>.</li>
+</ul>
+</section>
+
+<section class="wrap sect" style="--pt: 48px; --pb: 120px; --gap: 32px; display: flex; flex-direction: column;">
+<hr class="hr-strong">
+<div style="display: flex; flex-wrap: wrap; gap: 24px 64px; justify-content: space-between;">
+<h2 class="disp h2" style="max-width: 600px;">the daemon restarts, the agents don't</h2>
+<p class="prose" style="max-width: 560px;">An update replaces the daemon in the middle of the afternoon. Every agent keeps its process, because its shim owns it, and keeps writing its log.</p>
+</div>
+<div style="overflow-x: auto;">
+<div class="lanes">
+<div class="lane">
+<div class="lbl"><span class="b">daemon</span><span class="c-dim small">launchd agent</span></div>
+<div class="track">
+<span class="seg" style="left: 0%; width: 42%; background: var(--ink);"></span>
+<span class="seg" style="left: 52%; width: 48%; background: var(--ink);"></span>
+<span class="tag" style="left: 42.5%;">update</span>
+<span class="tag" style="left: 53%;">reads every events.jsonl, folds the same state</span>
+</div>
+</div>
+<div class="lane">
+<div class="lbl"><span class="b">shim · Round tax per order</span><span class="c-dim small">Claude Code</span></div>
+<div class="track">
+<span class="seg" style="left: 0%; width: 100%; background: var(--green);"></span>
+<span class="tag" style="left: 1%;">running the whole time</span>
+</div>
+</div>
+<div class="lane">
+<div class="lbl"><span class="b">shim · Coupon tests</span><span class="c-dim small">OpenCode</span></div>
+<div class="track">
+<span class="seg" style="left: 0%; width: 46%; background: var(--green);"></span>
+<span class="seg" style="left: 46%; width: 14%; background: var(--signal);"></span>
+<span class="mk c-sig" style="left: 46%;">◆</span>
+<span class="tag" style="left: 47%;">asks during the update</span>
+<span class="tag" style="left: 64%;">in your inbox once the daemon is back</span>
+</div>
+</div>
+<div class="lane">
+<div class="lbl"><span class="b">terminal · run</span><span class="c-dim small">npm run dev on :20040</span></div>
+<div class="track">
+<span class="seg" style="left: 0%; width: 100%; background: var(--dim);"></span>
+<span class="tag" style="left: 1%;">the dev server keeps serving</span>
+</div>
+</div>
+<div class="axis"><span><br></span><div class="ticks"><span style="left: 0%;">15:00</span><span style="left: 42%;">15:04</span><span style="left: 52%;">15:05</span><span style="left: 97%;">now</span></div></div>
+</div>
+</div>
+<p class="prose c-dim" style="max-width: 760px;">The shim protocol, the event log and the API only grow, so a newer daemon reattaches the shims an older one started. Without any daemon, nobody answers an agent's approvals, so they wait in its shim.</p>
+</section>
+{{ end }}

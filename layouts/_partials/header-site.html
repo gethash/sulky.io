@@ -1,0 +1,38 @@
+{{- /* The product pages' nav. The current page gets class "sel" and aria-current. On
+phones (with JS) the nav and the two right-hand links fold into the "menu"
+key; without JS they simply wrap. The download link goes to #mac, or to
+#source while there is no release. */ -}}
+{{- $sec := partial "pagekey.html" . -}}
+{{- $is404 := eq .Kind "404" -}}
+{{- $rel := hugo.Data.release -}}
+{{- $dl := "/download/" -}}
+{{- if eq $sec "download" }}{{ $dl = "#source" }}{{ if and $rel $rel.version }}{{ $dl = "#mac" }}{{ end }}{{ end -}}
+{{- $items := slice
+  (dict "n" "1" "label" "features" "href" "/#features" "sec" "-")
+  (dict "n" "2" "label" "workflows" "href" "/workflows/" "sec" "workflows")
+  (dict "n" "3" "label" "architecture" "href" "/architecture/" "sec" "architecture")
+  (dict "n" "4" "label" "docs" "href" "/docs/" "sec" "docs")
+  (dict "n" "5" "label" "download" "href" "/download/" "sec" "download") -}}
+<header class="wrap nav">
+<a href="/" aria-label="sulky, home" class="logo-link"{{ if and .IsHome (not $is404) }} aria-current="page"{{ end }}>
+<img src="/img/wordmark-on-paper.svg" alt="" width="93" height="22" style="display: block;">
+</a>
+<button type="button" class="key menu-btn" aria-expanded="false" aria-controls="menu">menu</button>
+<div id="menu" class="nav-panel">
+<nav aria-label="Main" class="brand nav-main">
+{{- range $items }}
+{{- if eq .sec $sec }}
+<a href="{{ .href }}" class="sel" aria-current="page"><span>{{ .n }}</span><span>{{ .label }}</span></a>
+{{- else }}
+<a href="{{ .href }}"><span class="c-dim">{{ .n }}</span><span class="navword">{{ .label }}</span></a>
+{{- end }}
+{{- end }}
+</nav>
+<div class="nav-extra">
+<a href="{{ site.Params.repo }}" class="brand c-dim" style="font-size: 14px;">github</a>
+{{- if not $is404 }}
+<a href="{{ $dl }}" class="btn" style="min-height: 40px; padding: 0 16px; font-size: 14px;">download for mac</a>
+{{- end }}
+</div>
+</div>
+</header>

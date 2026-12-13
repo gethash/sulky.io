@@ -1,0 +1,72 @@
+{{ define "main" }}
+<div class="wrap" style="padding-top: 56px; padding-bottom: 56px;">
+<main class="doc" style="max-width: 780px; display: flex; flex-direction: column; gap: 48px;">
+
+{{- /* src: site facts; controller and structure from the operator's privacy policy on boozle.io */ -}}
+<div style="display: flex; flex-direction: column; gap: 20px;">
+<h1 class="disp h1">privacy</h1>
+<p class="lead">This page says what happens to your data when you visit sulky.io. It is short because very little happens.</p>
+<p class="c-dim small brand">last changed: 12 December 2026</p>
+</div>
+
+{{- /* src: site design (no cookies, no analytics, no tracking, no third-party embeds, self-hosted Geist Mono) */ -}}
+<section style="display: flex; flex-direction: column; gap: 16px;">
+<h2>the short version</h2>
+<ul>
+<li>No cookies, no analytics, no tracking, no advertising.</li>
+<li>No third-party embeds: no videos, maps, social buttons or comment boxes.</li>
+<li>The fonts are served from this site, not from a font service.</li>
+<li>The site is hosted on GitHub Pages, and GitHub processes your IP address in its server logs. That is the only processing, and it is explained below.</li>
+</ul>
+</section>
+
+{{- /* src: Art. 13 GDPR (controller) */ -}}
+<section style="display: flex; flex-direction: column; gap: 16px;">
+<h2>who is responsible</h2>
+<dl class="defs">
+<dt>controller</dt><dd>Bernd Erk, Am Sonnenplateau 26, 91575 Windsbach, Germany</dd>
+<dt>contact</dt><dd><a class="link" href="mailto:info@sulky.io">info@sulky.io</a></dd>
+</dl>
+</section>
+
+{{- /* src: GitHub Pages hosting; GitHub General Privacy Statement; Art. 6(1)(f) GDPR */ -}}
+<section style="display: flex; flex-direction: column; gap: 16px;">
+<h2>what is processed</h2>
+<p>When you open a page, your browser asks a server for it. The server of the host, GitHub, Inc., sees the address you ask for, the time, your browser's identification and your IP address, and keeps them in its server logs for security. This is how every website works; here the host is GitHub, which serves the site through GitHub Pages. This site has no logs of its own and does not collect your data in any other way.</p>
+<p>GitHub's own handling of this data is described in its <a class="link" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">General Privacy Statement</a>.</p>
+<dl class="defs">
+<dt>data</dt><dd>IP address, date and time, requested address, browser identification, in GitHub's server logs</dd>
+<dt>purpose</dt><dd>delivering the site, and the security of GitHub's servers</dd>
+<dt>legal basis</dt><dd>Art. 6(1)(f) GDPR: legitimate interest in a site that is delivered securely and reliably</dd>
+<dt>kept</dt><dd>as long as GitHub's logs keep it, under GitHub's own rules; this site keeps nothing</dd>
+</dl>
+</section>
+
+{{- /* src: Art. 6(1)(b) and (f) GDPR */ -}}
+<section style="display: flex; flex-direction: column; gap: 16px;">
+<h2>email</h2>
+<p>If you write to the contact address, your message and your address are used to answer it, and for nothing else. The legal basis is Art. 6(1)(f) GDPR, the legitimate interest in answering; where your message is about a contract or its preparation, it is Art. 6(1)(b) GDPR.</p>
+</section>
+
+{{- /* src: README.md § The app (updates come from the appcast of the latest GitHub release) */ -}}
+<section style="display: flex; flex-direction: column; gap: 16px;">
+<h2>links and the software</h2>
+<p>Links to github.com leave this site. From the moment you follow one, GitHub's rules apply, not this page's. The same holds for any other site this one links to.</p>
+<p>sulky, the software, runs on your machine and has no telemetry: it sends nothing to this site or to its operator. Your agents talk to their own providers under your logins, as they would without sulky. The Mac app's update check asks GitHub for the release's appcast, not this site.</p>
+</section>
+
+{{- /* src: Art. 15 to 21 and Art. 77 GDPR */ -}}
+<section style="display: flex; flex-direction: column; gap: 16px;">
+<h2>your rights</h2>
+<p>You may ask the controller for information about your personal data (Art. 15 GDPR), for its correction (16) or erasure (17), for its restriction (18) and for a copy in a common format (20). You may object to processing that rests on a legitimate interest (21). Since this site holds no data about you, the controller can usually only tell you that; for the logs, GitHub is the one to ask.</p>
+<p>You also have the right to complain to a data protection supervisory authority (Art. 77 GDPR), such as the one of the country you live in.</p>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 16px;">
+<h2>changes</h2>
+<p>If this site starts to use anything named above as absent, this page changes first. The date at the top says when it last did.</p>
+</section>
+
+</main>
+</div>
+{{ end }}

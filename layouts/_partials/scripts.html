@@ -1,0 +1,7 @@
+{{- /* site.js on every page (menus, the home demo); search.js wherever there is
+a search field: the docs and legal pages and the 404. */ -}}
+{{ $site := resources.Get "js/site.js" | minify | fingerprint -}}
+<script src="{{ $site.RelPermalink }}" integrity="{{ $site.Data.Integrity }}" defer></script>
+{{ if or (in (slice "docs" "impressum" "privacy") (partial "pagekey.html" .)) (eq .Kind "404") }}{{ with resources.Get "js/search.js" }}{{ $s := . | minify | fingerprint -}}
+<script src="{{ $s.RelPermalink }}" integrity="{{ $s.Data.Integrity }}" defer></script>
+{{ end }}{{ end -}}

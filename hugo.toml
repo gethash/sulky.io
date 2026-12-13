@@ -1,0 +1,66 @@
+baseURL = "https://sulky.io/"
+locale = "en"
+title = "sulky"
+disableKinds = ["taxonomy", "term", "rss"]
+enableRobotsTXT = true
+
+[params]
+  description = "sulky runs Claude Code, Codex, OpenCode and Antigravity CLI in git worktrees across your projects and collects everything that waits for you in one inbox."
+  repo = "https://github.com/gethash/sulky"
+  siteRepo = "https://github.com/gethash/sulky.io"
+  # The sulky ref the docs come from: the latest release tag, or main before
+  # the first release. CI sets it with HUGO_PARAMS_SULKYREF.
+  sulkyRef = "main"
+
+[markup]
+  [markup.goldmark.renderer]
+    unsafe = false
+  [markup.goldmark.parser.attribute]
+    block = true
+  # Code fences go through layouts/_markup/render-codeblock.html (no
+  # highlighter: the boards draw code in one ink).
+  [markup.highlight]
+    codeFences = true
+  # Commands and flags must stay as written: no en dashes for --, no curly quotes.
+  [markup.goldmark.extensions.typographer]
+    disable = true
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 3
+
+# The sulky repository is checked out beside this one (../sulky), locally and
+# in CI. Only the documents the site renders are mounted.
+[module]
+  [[module.mounts]]
+    source = "content"
+    target = "content"
+  [[module.mounts]]
+    source = "layouts"
+    target = "layouts"
+  [[module.mounts]]
+    source = "assets"
+    target = "assets"
+  [[module.mounts]]
+    source = "static"
+    target = "static"
+  [[module.mounts]]
+    source = "data"
+    target = "data"
+  # Narrow sources, not ../sulky with a files filter: hugo server watches every
+  # file under a mount's source, and the whole checkout runs past the open-file
+  # limit of a default macOS shell.
+  [[module.mounts]]
+    source = "../sulky/docs/guide"
+    target = "assets/sulky/docs/guide"
+  [[module.mounts]]
+    source = "../sulky/docs/reference"
+    target = "assets/sulky/docs/reference"
+  [[module.mounts]]
+    source = "../sulky/ARCHITECTURE.md"
+    target = "assets/sulky/ARCHITECTURE.md"
+  [[module.mounts]]
+    source = "../sulky/docs/model.md"
+    target = "assets/sulky/docs/model.md"
+  [[module.mounts]]
+    source = "../sulky/docs/development.md"
+    target = "assets/sulky/docs/development.md"

@@ -1,0 +1,11 @@
+{{- /* The legal nav closes every docs and legal page: the impressum
+must be reachable from every page (§ 5 DDG). */ -}}
+{{ $key := partial "pagekey.html" . }}
+<div class="wrap" style="padding-top: 0; padding-bottom: 96px;">
+<hr class="hr" style="max-width: 780px; margin-top: 0; margin-bottom: 20px;">
+<nav aria-label="Legal" class="brand small" style="display: flex; flex-wrap: wrap; gap: 8px 28px;">
+<a href="/" class="c-dim">home</a>
+<a href="/privacy/" class="c-dim"{{ if eq $key "privacy" }} aria-current="page"{{ end }}>privacy</a>
+<a href="/impressum/" class="c-dim"{{ if eq $key "impressum" }} aria-current="page"{{ end }}>impressum</a>
+</nav>
+</div>

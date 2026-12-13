@@ -1,0 +1,218 @@
+/* The docs frame and the rendered documents. Shared tokens come
+   from site.css (.sk.paper); the rules here are the docs boards': sidebar,
+   document column, "on this page", the Markdown elements. Everything reads
+   without JS; docs.js only adds the filters, the toggle and the highlights. */
+
+html { scroll-padding-top: 24px; }
+
+/* the frame: nav, page and "on this page" share the site's 1080 px of content
+   (200 + 40 + 620 + 40 + 180); the page flexes, the rest is fixed */
+.sk .docwrap {
+  display: flex; flex-wrap: nowrap; align-items: flex-start;
+  gap: 40px; padding-top: 48px; padding-bottom: 96px;
+}
+.docwrap > .dnav { flex: 0 0 200px; display: flex; flex-direction: column; gap: 28px; font-size: 15px; }
+.docwrap > main.doc { flex: 1 1 0; min-width: 0; max-width: 680px; display: flex; flex-direction: column; gap: 28px; }
+.docwrap > .toc { flex: 0 0 180px; order: 3; position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; }
+
+/* the sidebar */
+.dnav a { text-decoration: none; display: block; padding: 3px 8px; margin-left: -8px; }
+.dnav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.dnav a.sel { background: var(--ink); color: var(--ground); text-decoration: none; }
+.sk .dnav a.sel { color: var(--ground); }
+.dnav h2 { font-family: var(--brand); font-size: 12px; font-weight: 700; color: var(--dim); margin: 0 0 6px 0; letter-spacing: 0; }
+.dnav a.subnav { padding: 2px 8px 2px 20px; margin-left: -8px; font-size: 14px; color: var(--dim); display: flex; justify-content: space-between; gap: 12px; }
+.dnav a.subnav .ct { color: var(--dim); }
+
+/* "on this page" */
+.toc h2 { font-family: var(--brand); font-size: 12px; font-weight: 700; color: var(--dim); margin: 0 0 8px 0; }
+.toc a {
+  display: block; text-decoration: none; color: var(--dim); font-size: 14px; line-height: 1.4;
+  padding: 5px 0 5px 12px; border-left: 1px solid var(--border); text-transform: lowercase;
+}
+.toc a.code { font-family: var(--mono); }
+.toc a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.toc a.on { color: var(--ink); border-left: 2px solid var(--ink); padding-left: 11px; font-weight: 600; }
+.toc .tocpanel[hidden] { display: none; }
+
+/* the phone's contents drawer: a <details>, works without JS */
+.mnav { display: none; }
+.mnav > summary { list-style: none; cursor: pointer; align-self: flex-start; display: inline-flex; width: auto; }
+.mnav > summary::-webkit-details-marker { display: none; }
+.mnav[open] > summary { border-bottom-width: 1px; }
+.mnav .dnav { display: flex; flex-direction: column; gap: 24px; font-size: 16px; padding: 16px 0 8px; margin-top: 12px; border-top: 1px solid var(--border); }
+.mnav .dnav a { padding: 6px 8px; }
+.mnav .dnav a.subnav { padding: 4px 8px 4px 20px; }
+/* On phones with JS the header's "contents" key (site.js) shows and hides the
+   drawer through the "open" class; docs.js keeps the <details> open there. */
+@media (max-width: 720px) {
+  .js .mnav > summary { display: none; }
+  .js .mnav:not(.open) > .dnav { display: none; }
+  .js .mnav { margin-top: -12px; }
+  .js .mnav > .dnav { margin-top: 0; padding-top: 0; border-top: 0; }
+}
+@media (max-width: 960px) {
+  .docwrap > .dnav { display: none; }
+  .mnav { display: block; }
+  .sk .docwrap { padding-top: 24px; gap: 28px; }
+}
+/* below this width the page would be squeezed under about 560 px */
+@media (max-width: 1100px) { .docwrap > .toc { display: none; } }
+
+/* the head and foot of a page */
+.docmeta { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.docbody { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.docbody > h1 { overflow-wrap: anywhere; }
+.docbody > h1.lc { text-transform: lowercase; }
+.docbody > .lead { margin: 0; }
+.docfoot { display: flex; flex-direction: column; gap: 28px; margin-top: 56px; }
+.prevnext { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 24px; }
+.prevnext a { text-decoration: none; display: flex; flex-direction: column; gap: 6px; }
+.prevnext a:hover .b { text-decoration: underline; text-underline-offset: 4px; }
+.prevnext a.next { text-align: right; align-items: flex-end; }
+
+/* the document: what the Markdown renders to */
+.md { display: flex; flex-direction: column; min-width: 0; }
+.md > * { margin: 0; }
+.md > * + * { margin-top: 18px; }
+.md > h2 {
+  font-family: var(--brand); font-weight: 800; letter-spacing: -0.02em; font-size: 26px; line-height: 1.2;
+  margin-top: 60px; text-transform: lowercase; scroll-margin-top: 24px; text-wrap: balance;
+}
+.md > h2 + * { margin-top: 22px; }
+.md > h3 {
+  font-family: var(--brand); font-weight: 700; letter-spacing: -0.01em; font-size: 18px; line-height: 1.35;
+  margin-top: 36px; scroll-margin-top: 24px; overflow-wrap: anywhere;
+}
+.md > h4 { font-family: var(--brand); font-weight: 700; font-size: 16px; line-height: 1.35; margin-top: 28px; }
+.md > h3 + *, .md > h4 + * { margin-top: 12px; }
+.md > h2 + h3 { margin-top: 22px; }
+.md > p:first-child { font-size: 20px; line-height: 1.55; }
+.md .hlink { margin-left: 10px; color: var(--dim); text-decoration: none; font-weight: 400; opacity: 0; }
+.md :is(h2, h3, h4):hover .hlink, .md .hlink:focus-visible { opacity: 1; }
+.md .hlink:hover { color: var(--ink); }
+.md p, .md li { text-wrap: pretty; overflow-wrap: break-word; }
+.md ul, .md ol { padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+.md li > ul, .md li > ol { margin-top: 8px; }
+.md li > pre, .md li > .fig, .md li > .tblwrap { margin-top: 10px; }
+.md li > p { margin: 0; }
+.md li > p + p { margin-top: 8px; }
+.md blockquote { margin: 0; padding: 0 0 0 16px; border-left: 2px solid var(--border); color: var(--dim); }
+.md hr { border: 0; border-top: 1px solid var(--border); }
+.md img { max-width: 100%; height: auto; }
+.md strong { font-weight: 700; }
+.md code { font-family: var(--mono); font-size: 0.88em; overflow-wrap: anywhere; }
+.md a { overflow-wrap: anywhere; }
+
+/* code and figures */
+.md .cmd {
+  font-family: var(--mono); background: transparent; font-size: 13px; line-height: 21px;
+  white-space: pre; overflow-x: auto; border: 1px solid var(--border); padding: 14px 16px; margin: 0;
+}
+.md .cmd strong { font-weight: 700; }
+.md .fig { margin: 0; }
+.md .fig .term { font-family: var(--mono); font-size: 13px; line-height: 19px; border: 1px solid var(--border); overflow-x: auto; }
+.md .fig .pad { padding: 12px 16px; }
+.md .fig pre { margin: 0; font: inherit; white-space: pre; min-width: max-content; }
+
+/* tables: lines on cells, one side each; wide ones scroll sideways */
+.md .tblwrap { overflow-x: auto; }
+.md .tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; line-height: 1.5; }
+.md .tbl th, .md .tbl td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--border); }
+.md .tbl thead th { font-weight: 700; color: var(--dim); font-size: 14px; border-bottom: 1px solid var(--dim); }
+.md .tbl tbody tr:last-child td { border-bottom: 0; }
+.md .tbl.wide { font-size: 14px; }
+.md .tbl.wide td:first-child { width: 22%; }
+
+/* the configuration reference: key, default and meaning as a definition list */
+.md table.kv, .md table.kv thead, .md table.kv tbody { display: block; }
+.md table.kv tr { display: grid; grid-template-columns: 176px minmax(0, 1fr); column-gap: 24px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.md table.kv th, .md table.kv td { display: block; border: 0; padding: 0; min-width: 0; }
+.md table.kv th:nth-child(1), .md table.kv td:nth-child(1) { grid-row: 1 / span 2; overflow-wrap: anywhere; }
+.md table.kv th:nth-child(2), .md table.kv td:nth-child(2) { grid-column: 2; grid-row: 1; }
+.md table.kv th:nth-child(3), .md table.kv td:nth-child(3) { grid-column: 2; grid-row: 2; margin-top: 6px; }
+.md table.kv td:nth-child(1) code { font-weight: 700; font-size: 14px; }
+.md table.kv tbody td:nth-child(2) { color: var(--dim); font-size: 14px; }
+.md table.kv.kv2 tbody td:nth-child(2) { color: inherit; font-size: inherit; margin-top: 0; }
+.md table.kv thead tr { padding: 0 0 8px 0; border-bottom: 1px solid var(--dim); color: var(--dim); font-size: 13px; }
+.md table.kv thead th { font-weight: 700; color: var(--dim); font-size: 13px; }
+.md table.kv tbody tr:last-child { border-bottom: 0; }
+@media (max-width: 640px) {
+  .md table.kv tr { grid-template-columns: minmax(0, 1fr); }
+  .md table.kv th:nth-child(1), .md table.kv td:nth-child(1) { grid-row: auto; }
+  .md table.kv th:nth-child(n+2), .md table.kv td:nth-child(n+2) { grid-column: 1; grid-row: auto; margin-top: 4px; }
+}
+
+/* keys: a keycap per key */
+.keys { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.keys .sep { color: var(--dim); font-size: 13px; }
+.keys .chord { display: inline-flex; gap: 2px; }
+.md .ktbl td { padding-top: 10px; padding-bottom: 10px; }
+.md .ktbl td:first-child { min-width: 112px; }
+.md .ktbl code { font-size: 0.9em; }
+.md .ktbl.k3 { table-layout: fixed; }
+.md .ktbl.k3 th:nth-child(1) { width: 28%; }
+.md .ktbl.k3 th:nth-child(2) { width: 44%; }
+.md .ktbl tbody td:not(:first-child) { font-size: 14px; }
+.kpanel .ptitle { margin: 0 0 4px; font-size: 12px; font-weight: 700; color: var(--dim); }
+.kpanel .pnote { margin: 0 0 20px; }
+.kpanel + .kpanel { margin-top: 56px; }
+.kpanel .md > h2 { font-size: 20px; margin-top: 36px; }
+.kpanel .md > h3 { font-size: 16px; margin-top: 28px; }
+.kpanel .md > p, .kpanel .md > p:first-child { font-size: 15px; line-height: 1.55; color: var(--dim); }
+
+/* the toggle and the filters appear with JS (they are [hidden] until docs.js runs) */
+.segs { display: flex; }
+.segs[hidden], .pfilter[hidden], .pfilter-tools[hidden] { display: none; }
+.seg {
+  font-family: var(--brand); font-weight: 700; font-size: 14px; min-height: 44px; padding: 0 18px;
+  border: 1px solid var(--dim); background: transparent; color: var(--ink); cursor: pointer;
+}
+.seg + .seg { border-left: 0; }
+.seg[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+.pfilter {
+  display: flex; align-items: center; gap: 10px; border: 1px solid var(--dim); border-radius: 7px;
+  padding: 0 10px; min-height: 40px; width: 100%; max-width: 420px;
+}
+.pfilter:focus-within { border-color: var(--ink); }
+.pfilter input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 15px; color: var(--ink); outline: none; }
+.pfilter-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; }
+.pempty { margin: 0; padding: 28px 0; }
+.docbody [hidden] { display: none; }
+
+/* the command line page: one block per command */
+[data-filter="cli"] .md > h3 {
+  font-size: 22px; letter-spacing: -0.02em; line-height: 1.25; font-weight: 800; margin-top: 36px;
+  padding-top: 36px; border-top: 1px solid var(--border);
+}
+[data-filter="cli"] .md > h3 + p { font-size: 18px; }
+[data-filter="cli"] .md > h2 { border-top: 3px solid var(--border); padding-top: 12px; margin-top: 56px; }
+.md .lbl { font-family: var(--brand); font-size: 12px; font-weight: 700; color: var(--dim); margin-top: 22px; }
+.md .lbl + ul, .md .lbl + .cmd { margin-top: 8px; }
+.md ul.flags { padding-left: 0; list-style: none; gap: 0; }
+.md ul.flags li { display: grid; grid-template-columns: minmax(120px, 34%) minmax(0, 1fr); column-gap: 24px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.md ul.flags li:last-child { border-bottom: 0; }
+.md ul.flags .fl { font-family: var(--mono); font-size: 13.5px; overflow-wrap: anywhere; }
+.md ul.flags .fl code { font-size: inherit; }
+@media (max-width: 640px) { .md ul.flags li { grid-template-columns: minmax(0, 1fr); row-gap: 2px; } }
+.cmdsrc { margin: 0; font-size: 12px; }
+.sk .dnav a.subnav[aria-current="true"] { background: var(--ink); color: var(--ground); }
+.sk .dnav a.subnav[aria-current="true"] .ct { color: var(--ground); }
+
+/* definition lists (concepts) */
+.md dl { display: grid; grid-template-columns: 150px minmax(0, 1fr); margin: 0; }
+.md dt, .md dd { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.md dt { font-family: var(--brand); font-weight: 700; font-size: 14px; }
+@media (max-width: 640px) { .md dl { grid-template-columns: 1fr; } .md dt { border-bottom: 0; padding-bottom: 0; } }
+
+/* phones */
+@media (max-width: 720px) {
+  .docbody > h1 { font-size: 34px; }
+  .md > h2 { font-size: 24px; margin-top: 48px; }
+  .md > p:first-child { font-size: 18px; }
+  .md .tbl th, .md .tbl td { padding-right: 12px; }
+  .md .tbl { font-size: 14px; }
+}
+
+/* without JS the search field has nothing to ask: the index is searched in the browser */
+/* no-JS rule for the search field lives in site.css (every page has the field) */

@@ -1,0 +1,156 @@
+{{- /* The docs frame (boards Docs*.dc.html): the sidebar from data/docs.toml,
+the document, "on this page". Only the article is indexed by Pagefind. A page
+with `panels` (every key) draws its panels one after another; docs.js turns
+them into a toggle. */ -}}
+{{ define "main" }}
+{{- $cur := .Params.source -}}
+{{- $groups := hugo.Data.docs.groups -}}
+{{- $ref := site.Params.sulkyRef -}}
+{{- $panels := .Params.panels -}}
+{{- $edit := printf "%s/edit/main/%s" site.Params.repo $cur -}}
+{{- $flat := slice -}}
+{{- range $groups }}{{ range .items }}{{ if .source }}{{ $flat = $flat | append . }}{{ end }}{{ end }}{{ end -}}
+{{- $idx := -1 -}}
+{{- range $i, $it := $flat }}{{ if eq $it.source $cur }}{{ $idx = $i }}{{ end }}{{ end -}}
+{{- $version := cond (eq $ref "main") "docs for main · no release yet" (printf "docs for sulky %s" $ref) -}}
+{{- $page := . -}}
+
+{{- /* The command line reference lists flags as "- `--flag`: what it does": a
+two-column list, with the labels as small captions. Nothing else is changed. */ -}}
+{{- $content := .Content -}}
+{{- if eq .Params.filter "cli" -}}
+  {{- $content = replaceRE `<p>Flags:</p>\s*<ul>` `<p class="lbl">flags</p><ul class="flags">` $content -}}
+  {{- $content = replaceRE `<p>Examples:</p>` `<p class="lbl">examples</p>` $content -}}
+  {{- $content = replaceRE `<p>Commands:</p>` `<p class="lbl">commands</p>` $content -}}
+  {{- range findRE `(?s)<ul class="flags">.*?</ul>` $content -}}
+    {{- $new := replaceRE `(?s)<li>((?:<code>[^<]*</code>(?:, )?)+): (.*?)</li>` `<li><span class="fl">${1}</span><span>${2}</span></li>` . -}}
+    {{- $content = replace $content . $new -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* the sections of the current page, for the sidebar and "on this page" */ -}}
+{{- $heads := slice -}}
+{{- if $panels -}}
+  {{- range $panels }}{{ $pn := . }}{{ with site.GetPage (printf "/docs/_panels/%s" .id) }}{{ $heads = $heads | append (dict "panel" $pn.id "title" .Title "headings" .Fragments.Headings) }}{{ end }}{{ end -}}
+{{- end -}}
+
+<div class="wrap docwrap">
+
+
+<aside class="dnav" data-pagefind-ignore aria-label="Documentation">
+{{ template "docs-nav" (dict "page" $page "groups" $groups) }}
+</aside>
+
+<main class="doc">
+  <details class="mnav" id="docnav" data-pagefind-ignore>
+    <summary class="key">contents</summary>
+    <div class="dnav">
+{{ template "docs-nav" (dict "page" $page "groups" $groups) }}
+    </div>
+  </details>
+
+  <div class="doc-head" data-pagefind-ignore>
+    <p class="small c-dim docmeta"><span>{{ $version }}</span><span aria-hidden="true">·</span>{{ template "docs-edit" (dict "panels" $panels "edit" $edit "label" "edit on GitHub") }}</p>
+  </div>
+
+  <article class="docbody" data-pagefind-body{{ with .Params.filter }} data-filter="{{ . }}"{{ end }}>
+    <h1 class="disp h1{{ if not .Params.h1 }} lc{{ end }}" data-pagefind-meta="title">{{ .Title }}</h1>
+    {{- with .Params.lead }}<p class="lead">{{ . }}</p>{{ end }}
+    {{- if eq .Params.filter "keys" }}
+    <div class="pfilter-tools" data-tools hidden data-pagefind-ignore>
+      <div class="segs" role="group" aria-label="Interface">
+        {{- range $panels }}<button class="seg" type="button" data-show="{{ .id }}" aria-pressed="false">{{ .title }}</button>{{ end }}
+      </div>
+      <label class="pfilter"><span class="c-dim small">find a key</span><input type="search" data-filter-input placeholder="diff, rewind, ⌘D" aria-label="find a key"></label>
+    </div>
+    {{- else if eq .Params.filter "cli" }}
+    <div class="pfilter-tools" data-tools hidden data-pagefind-ignore>
+      <label class="pfilter"><span class="c-dim small">find a command</span><input type="search" data-filter-input placeholder="archive, --json, handoff" aria-label="find a command"></label>
+    </div>
+    {{- end }}
+    {{- if $panels }}
+    <div class="kpanels">
+      {{- range $panels }}
+      {{- $pn := . }}
+      {{- with site.GetPage (printf "/docs/_panels/%s" .id) }}
+      <section class="kpanel" id="{{ $pn.id }}" data-panel="{{ $pn.id }}" aria-label="{{ $pn.title }}">
+        <p class="ptitle brand" data-pagefind-ignore>{{ $pn.title }}</p>
+        {{ with $pn.note }}<p class="small c-dim pnote">{{ . }}</p>{{ end }}
+        <div class="md">{{ .Content }}</div>
+      </section>
+      {{- end }}
+      {{- end }}
+    </div>
+    {{- else }}
+    <div class="md">{{ $content | safeHTML }}</div>
+    {{- end }}
+  </article>
+
+  <div class="docfoot" data-pagefind-ignore>
+    <hr class="hr">
+    {{- if or (gt $idx 0) (and (ge $idx 0) (lt $idx (sub (len $flat) 1))) }}
+    <nav aria-label="Previous and next page" class="prevnext">
+      {{- if gt $idx 0 }}{{ $p := index $flat (sub $idx 1) }}
+      <a href="{{ cond (eq $p.slug "") "/docs/" (printf "/docs/%s/" $p.slug) }}" rel="prev"><span class="small c-dim">previous</span><span class="brand b">{{ $p.title }}</span><span class="small c-dim">{{ $p.blurb }}</span></a>
+      {{- else }}<span></span>{{ end }}
+      {{- if lt $idx (sub (len $flat) 1) }}{{ $n := index $flat (add $idx 1) }}
+      <a href="{{ cond (eq $n.slug "") "/docs/" (printf "/docs/%s/" $n.slug) }}" rel="next" class="next"><span class="small c-dim">next</span><span class="brand b">{{ $n.title }}</span><span class="small c-dim">{{ $n.blurb }}</span></a>
+      {{- end }}
+    </nav>
+    <hr class="hr">
+    {{- end }}
+    <p class="small c-dim docmeta">{{ template "docs-edit" (dict "panels" $panels "edit" $edit "label" "edit this page on GitHub") }}<span aria-hidden="true">·</span><span>{{ $version }}</span></p>
+  </div>
+</main>
+
+<aside class="toc" aria-label="On this page" data-pagefind-ignore>
+  {{- if $panels }}
+  {{- range $heads }}
+  <div class="tocpanel" data-panel="{{ .panel }}">
+    <h2>on this page</h2>
+    {{ template "docs-toc" .headings }}
+  </div>
+  {{- end }}
+  {{- else if and .Fragments.Headings (ne .Params.filter "cli") }}
+  <h2>on this page</h2>
+  {{ template "docs-toc" .Fragments.Headings }}
+  {{- end }}
+</aside>
+
+</div>
+{{ end }}
+
+{{ define "scripts" }}
+{{- with resources.Get "js/docs.js" }}{{ with . | minify | fingerprint }}<script src="{{ .RelPermalink }}" defer></script>{{ end }}{{ end }}
+{{ end }}
+
+{{ define "docs-nav" }}
+{{- /* The sidebar: the groups of data/docs.toml, the current page selected. The
+pages with `sub` list their own sections below their entry; the command line
+page lists its groups with a count. */ -}}
+{{- $page := .page -}}
+{{- $cur := $page.Params.source -}}
+{{- range .groups }}
+<nav aria-label="{{ .title | title }}">
+<h2>{{ .title }}</h2>
+  {{- range .items }}
+    {{- $url := .link -}}
+    {{- if .source }}{{ $url = cond (eq .slug "") "/docs/" (printf "/docs/%s/" .slug) }}{{ end }}
+    {{- $here := and .source (eq .source $cur) }}
+<a href="{{ $url }}"{{ if $here }} class="sel" aria-current="page"{{ end }}>{{ .title }}</a>
+    {{- if and $here (or .sub (eq .filter "cli")) }}
+      {{- template "docs-sub" (dict "h" $page.Fragments.Headings "cli" (eq $page.Params.filter "cli")) }}
+    {{- end }}
+  {{- end }}
+</nav>
+{{- end }}
+{{ end }}
+
+{{ define "docs-toc" }}{{ range . }}{{ if .ID }}<a href="#{{ .ID }}"{{ $t := .Title | plainify | htmlUnescape }}{{ if hasPrefix $t "[" }} class="code"{{ end }}>{{ $t }}</a>
+{{ else }}{{ template "docs-toc" .Headings }}{{ end }}{{ end }}{{ end }}
+
+{{ define "docs-sub" }}{{ $cli := .cli }}{{ range .h }}{{ if .ID }}
+<a href="#{{ .ID }}" class="subnav c-dim">{{ .Title | plainify | htmlUnescape | lower }}{{ if $cli }} <span class="ct">{{ len .Headings }}</span>{{ end }}</a>
+{{- else }}{{ template "docs-sub" (dict "h" .Headings "cli" $cli) }}{{ end }}{{ end }}{{ end }}
+
+{{ define "docs-edit" }}{{ if .panels }}<span>{{ .label }}: {{ range $i, $p := .panels }}{{ if $i }} · {{ end }}<a class="link" href="{{ site.Params.repo }}/edit/main/{{ $p.source }}">{{ $p.title }}</a>{{ end }}</span>{{ else }}<a class="link" href="{{ .edit }}">{{ .label }}</a>{{ end }}{{ end }}

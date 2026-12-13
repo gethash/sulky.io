@@ -1,0 +1,33 @@
+{{- /* Everything inside <head>. The title is "<page> · sulky" ("sulky" on the
+home page); the description comes from the page's front matter. No request
+leaves this site: the font, the icons and the styles are all served from it. */ -}}
+{{- $is404 := eq .Kind "404" -}}
+{{- $title := "sulky" -}}
+{{- if $is404 }}{{ $title = "no page at this address · sulky" }}
+{{- else if not .IsHome }}{{ $title = printf "%s · sulky" .Title }}{{ end -}}
+{{- $desc := .Description | default site.Params.description -}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ $title }}</title>
+{{ with $desc }}<meta name="description" content="{{ . }}">
+{{ end -}}
+{{ if not $is404 }}<link rel="canonical" href="{{ .Permalink }}">
+{{ else }}<meta name="robots" content="noindex">
+{{ end -}}
+<meta name="theme-color" content="#f4f2ed">
+<link rel="icon" type="image/svg+xml" href="/img/mark.svg">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta property="og:title" content="{{ $title }}">
+{{ with $desc }}<meta property="og:description" content="{{ . }}">
+{{ end -}}
+<meta property="og:site_name" content="sulky">
+<meta property="og:type" content="website">
+{{ if not $is404 }}<meta property="og:url" content="{{ .Permalink }}">
+{{ end -}}
+<script>document.documentElement.className += ' js';</script>
+<link rel="preload" href="/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
+{{ $css := resources.Get "css/site.css" | minify | fingerprint -}}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{ if eq (partial "pagekey.html" .) "docs" }}{{ with resources.Get "css/docs.css" }}{{ $d := . | minify | fingerprint -}}
+<link rel="stylesheet" href="{{ $d.RelPermalink }}" integrity="{{ $d.Data.Integrity }}">
+{{ end }}{{ end -}}

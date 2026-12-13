@@ -1,0 +1,19 @@
+{
+  "version": "0.0.0-fixture",
+  "tag": "v0.0.0-fixture",
+  "date": "2026-01-01",
+  "prerelease": true,
+  "url": "https://github.com/gethash/sulky/releases/tag/v0.0.0-fixture",
+  "notes": "## Fixture\n\nThis is test data for the Download page, **not a real release**. Nothing here was published.\n\n- a list item with `code`\n- a second item",
+  "assets": [
+    { "name": "sulky-0.0.0-fixture.dmg", "size": 1000000, "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "url": "https://github.com/gethash/sulky/releases/download/v0.0.0-fixture/sulky-0.0.0-fixture.dmg" },
+    { "name": "sulky-0.0.0-fixture.zip", "size": 0, "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "url": "https://github.com/gethash/sulky/releases/download/v0.0.0-fixture/sulky-0.0.0-fixture.zip" },
+    { "name": "sulky-v0.0.0-fixture-linux-amd64.tar.gz", "size": 0, "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "url": "https://github.com/gethash/sulky/releases/download/v0.0.0-fixture/sulky-v0.0.0-fixture-linux-amd64.tar.gz" },
+    { "name": "sulky-v0.0.0-fixture-linux-arm64.tar.gz", "size": 0, "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "url": "https://github.com/gethash/sulky/releases/download/v0.0.0-fixture/sulky-v0.0.0-fixture-linux-arm64.tar.gz" },
+    { "name": "appcast.xml", "size": 0, "sha256": "", "url": "https://github.com/gethash/sulky/releases/download/v0.0.0-fixture/appcast.xml" },
+    { "name": "SHA256SUMS", "size": 0, "sha256": "", "url": "https://github.com/gethash/sulky/releases/download/v0.0.0-fixture/SHA256SUMS" }
+  ],
+  "older": [
+    { "version": "0.0.0-fixture0", "tag": "v0.0.0-fixture0", "date": "2025-12-01", "prerelease": false, "url": "https://github.com/gethash/sulky/releases/tag/v0.0.0-fixture0" }
+  ]
+}

@@ -1,0 +1,49 @@
+{{- /* Links in the sulky repository's Markdown are written for GitHub: relative
+to the file that holds them. A link to another docs document becomes a link to
+its page; any other file of the repository goes to GitHub at the ref the docs
+are built from; everything else stays as it is. */ -}}
+{{- $dest := .Destination -}}
+{{- $href := $dest -}}
+{{- if not (or (hasPrefix $dest "#") (findRE `^[a-zA-Z][a-zA-Z0-9+.-]*:` $dest) (hasPrefix $dest "//")) -}}
+  {{- $parts := split $dest "#" -}}
+  {{- $file := index $parts 0 -}}
+  {{- $frag := "" -}}
+  {{- if gt (len $parts) 1 -}}{{- $frag = printf "#%s" (index $parts 1) -}}{{- end -}}
+  {{- $src := .Page.Params.source | default "" -}}
+  {{- $abs := "" -}}
+  {{- if hasPrefix $file "/" -}}
+    {{- $abs = path.Clean (strings.TrimPrefix "/" $file) -}}
+  {{- else -}}
+    {{- $abs = path.Join (path.Dir $src) $file -}}
+  {{- end -}}
+  {{- /* the page URL of each docs source file; the two keys documents share one page, the app's is its second panel */ -}}
+{{- $urls := dict -}}
+{{- range hugo.Data.docs.groups -}}
+  {{- range .items -}}
+    {{- if .source -}}
+      {{- $url := cond (eq .slug "") "/docs/" (printf "/docs/%s/" .slug) -}}
+      {{- if .panels -}}
+        {{- $first := true -}}
+        {{- range .panels -}}
+          {{- $urls = merge $urls (dict .source (cond $first $url (printf "%s#%s" $url .id))) -}}
+          {{- $first = false -}}
+        {{- end -}}
+      {{- else -}}
+        {{- $urls = merge $urls (dict .source $url) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+  {{- with index $urls $abs -}}
+    {{- if and $frag (strings.Contains . "#") -}}
+      {{- $href = printf "%s%s" (index (split . "#") 0) $frag -}}
+    {{- else -}}
+      {{- $href = printf "%s%s" . $frag -}}
+    {{- end -}}
+  {{- else -}}
+    {{- $kind := cond (or (strings.HasSuffix $file "/") (not (findRE `\.` (path.Base $abs)))) "tree" "blob" -}}
+    {{- $href = printf "%s/%s/%s/%s%s" site.Params.repo $kind site.Params.sulkyRef $abs $frag -}}
+  {{- end -}}
+{{- end -}}
+<a class="link" href="{{ $href }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>
+{{- /**/ -}}

@@ -1,0 +1,392 @@
+{{ define "main" }}
+
+<section class="wrap sect hero" style="--pt: 72px; --pb: 56px; --gap: 32px; display: flex; flex-direction: column;">
+<h1 class="disp h1" style="max-width: 980px;">how sulky works</h1>
+<p class="lead" style="max-width: 760px;">sulky keeps your coding agents running when you close a window, and tells you only about what needs you. This page builds it from the bottom up. Each part exists because the one below it has a limit, and each says what it can and cannot see.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 36px; font-size: 14px;" class="c-dim">
+<span><span class="c-ink">output</span>: quoted from a run, abridged where it says so</span>
+<span><span class="c-ink">drawing</span>: a diagram, never output</span>
+<span class="mono">~/.sulky is sulky's home</span>
+</div>
+<nav aria-label="On this page" style="display: flex; flex-direction: column; gap: 14px; padding-top: 8px;">
+<p class="small c-dim" style="margin: 0;">on this page</p>
+<ol class="on">
+<li><a href="#problem"><span class="n">1</span><span class="t">an agent is a process in a tab</span></a></li>
+<li><a href="#shim"><span class="n">2</span><span class="t">one small process per session</span></a></li>
+<li><a href="#fold"><span class="n">3</span><span class="t">state is a fold of the log</span></a></li>
+<li><a href="#daemon"><span class="n">4</span><span class="t">the daemon restarts, the agents don't</span></a></li>
+<li><a href="#api"><span class="n">5</span><span class="t">one way in</span></a></li>
+<li><a href="#harnesses"><span class="n">6</span><span class="t">four agents, one protocol, one table</span></a></li>
+<li><a href="#workspaces"><span class="n">7</span><span class="t">a workspace per task, git as the witness</span></a></li>
+<li><a href="#money"><span class="n">8</span><span class="t">forges, money and secrets</span></a></li>
+<li><a href="#limits"><span class="n">9</span><span class="t">what it costs you, and what it can't do</span></a></li>
+<li><a href="#guarantees"><span class="n">10</span><span class="t">what you can rely on</span></a></li>
+</ol>
+</nav>
+</section>
+
+{{- /* src: docs/PROJECT.md §1 Problem, §2 Goals, §3 Boundaries; README.md (what sulky is); ARCHITECTURE.md § Bird's-eye view */ -}}
+<section id="problem" class="wrap sec">
+<hr class="hr-strong">
+<h2 class="disp h2" style="max-width: 760px;"><span class="c-dim">1</span> an agent is a process in a tab</h2>
+<div class="col">
+<p class="prose">A coding agent is a process. You start it in a terminal, and it lives as long as that terminal does. Close the tab and the agent ends with it.</p>
+<p class="prose">One agent is easy to watch. Four are four tabs, and none of them tells you which one is waiting for you. You go and look.</p>
+<p class="prose">So sulky starts by taking the agent out of the tab. Everything below follows from that one move, and from the limits it runs into.</p>
+</div>
+<figure id="fig1" class="fig">
+<div class="term" role="img" aria-label="Four terminal tabs, each with a shell and an agent in it. Closing a tab ends the shell and the agent."><div class="pad" style="padding: 12px 16px;">
+<div class="ln">  <span class="c-dim">terminal tab 1</span>   claude      <span class="c-dim">a shell, and the agent in it</span></div>
+<div class="ln">  <span class="c-dim">terminal tab 2</span>   codex       <span class="c-dim">a shell, and the agent in it</span></div>
+<div class="ln">  <span class="c-dim">terminal tab 3</span>   opencode    <span class="c-dim">a shell, and the agent in it</span></div>
+<div class="ln">  <span class="c-dim">terminal tab 4</span>   claude      <span class="c-dim">a shell, and the agent in it</span></div>
+<div class="rule"></div>
+<div class="ln">  <span class="c-dim">close a tab:</span> the shell ends, and the agent with it</div>
+<div class="ln">  <span class="c-dim">one of them asks for permission:</span> nothing says which, until you look at the tab</div>
+</div></div>
+<figcaption class="small c-dim"><span class="c-ink">fig. 1</span> · drawing. Four agents, four tabs.</figcaption>
+</figure>
+</section>
+
+{{- /* src: ARCHITECTURE.md § Processes (who starts shims: setsid), § The shim and the event log; docs/model.md "Sessions outlive the daemon"; evidence events.jsonl seq 1, 8, 9, 17, 20, 21, 24 */ -}}
+<section id="shim" class="wrap sec">
+<hr class="hr-strong">
+<h2 class="disp h2" style="max-width: 760px;"><span class="c-dim">2</span> one small process per session</h2>
+<div class="col">
+<p class="prose">Each session runs in a shim: a small process, <span class="code">sulky shim &lt;session&gt;</span>, that starts the agent and owns its standard input and output. The daemon starts it with <span class="code">setsid</span>, so it leaves the daemon's process group and gets none of the daemon's signals. Terminals and dev servers run the same way, in terminal shims that own the PTY.</p>
+<p class="prose">A shim does two things. It passes every message between the daemon and the agent, and it appends each one to <span class="code">events.jsonl</span>, in the order it saw them. What the daemon sends is logged before it reaches the agent, so the log is one ordered stream of both directions.</p>
+<p class="prose">It is small on purpose. It moves and records frames. The one thing it works out from them is the turn number, for git hooks. It makes no decisions.</p>
+</div>
+<figure id="fig2" class="fig">
+<div class="term" role="img" aria-label="The daemon connects over a socket to a shim; the shim connects over stdio to the agent and writes events.jsonl."><div class="pad" style="padding: 12px 16px;">
+<div class="ln"><span class="c-dim">               run/s/&lt;id&gt;.sock             ACP over stdio</span></div>
+<div class="ln">  ┌──────────┐                 ┌──────────┐              ┌──────────┐</div>
+<div class="ln">  │  daemon  │─────────────────│   shim   │──────────────│  agent   │</div>
+<div class="ln">  └──────────┘                 └─────┬────┘              └──────────┘</div>
+<div class="ln"><span class="c-dim">                                     │</span></div>
+<div class="ln"><span class="c-dim">                                     └─</span> sessions/&lt;id&gt;/events.jsonl</div>
+<div class="ln"><span class="c-dim">                                        every frame, both directions, in order</span></div>
+</div></div>
+<figcaption class="small c-dim"><span class="c-ink">fig. 2</span> · drawing. The shim sits between the daemon and one agent. It owns the agent's standard input and output and appends everything that passes to the log.</figcaption>
+</figure>
+<div class="col">
+<p class="prose">The agents speak the Agent Client Protocol (ACP): JSON-RPC over standard input and output. A line of the log is an envelope with a sequence number <span class="code">seq</span>, a time <span class="code">ts</span>, a direction <span class="code">dir</span> and the <span class="code">frame</span>. <span class="code">out</span> is what the daemon sent, <span class="code">in</span> is what the agent said, and <span class="code">sys</span> is the shim's own note, such as <span class="code">started</span>. The file is private to your user (mode 0600).</p>
+</div>
+<figure id="fig3" class="fig">
+<div class="term"><div class="pad" style="padding: 12px 16px;">
+<div class="ln jl">{"seq":1,<wbr><span class="c-dim">"ts":1797081946017,<wbr></span>"dir":"sys",<wbr>"frame":{"event":"started",<wbr>"pid":5026,<wbr>"shim":"dev",<wbr>"protocol":3}}</div>
+<div class="ln"><span class="c-dim">…</span></div>
+<div class="ln jl">{"seq":8,<wbr><span class="c-dim">"ts":1797081946189,<wbr></span>"dir":"out",<wbr>"frame":{"jsonrpc":"2.0",<wbr>"id":"gpdahy.gdub-3",<wbr>"method":"session/prompt",<wbr>"params":{"sessionId":"fake-1797081946064033000",<wbr>"prompt":[{"type":"text",<wbr>"text":"Round vat per order instead of per line item. EDIT then PERMIT"}]}}}</div>
+<div class="ln jl">{"seq":9,<wbr><span class="c-dim">"ts":1797081946190,<wbr></span>"dir":"in",<wbr>"frame":{"jsonrpc":"2.0",<wbr>"method":"session/update",<wbr>"params":{"sessionId":"fake-1797081946064033000",<wbr>"update":{"kind":"edit",<wbr>"locations":[{"line":3,<wbr>"path":"~/.sulky/worktrees/shop/round-vat/site/notes.md"}],<wbr>"sessionUpdate":"tool_call",<wbr>"status":"pending",<wbr>"title":"Edit notes.md",<wbr>"toolCallId":"e1"}}}}</div>
+<div class="ln"><span class="c-dim">…</span></div>
+<div class="ln jl">{"seq":17,<wbr><span class="c-dim">"ts":1797081963197,<wbr></span>"dir":"out",<wbr>"frame":{"jsonrpc":"2.0",<wbr>"id":"gpdahy.gdub-5",<wbr>"method":"session/prompt",<wbr>"params":{"sessionId":"fake-1797081946064033000",<wbr>"prompt":[{"type":"text",<wbr>"text":"now run the tests PERMIT"}]}}}</div>
+<div class="ln jl">{"seq":20,<wbr><span class="c-dim">"ts":1797081963197,<wbr></span>"dir":"in",<wbr>"frame":{"id":0,<wbr>"jsonrpc":"2.0",<wbr>"method":"<span class="c-sig">session/request_permission</span>",<wbr>"params":{"options":[{"kind":"allow_once",<wbr>"name":"Yes",<wbr>"optionId":"allow-once"},<wbr>{"kind":"reject_once",<wbr>"name":"No",<wbr>"optionId":"reject"}],<wbr>"sessionId":"fake-1797081946064033000",<wbr>"toolCall":{"kind":"execute",<wbr>"rawInput":{"command":"echo hi"},<wbr>"title":"echo hi",<wbr>"toolCallId":"t1"}}}}</div>
+<div class="ln jl">{"seq":21,<wbr><span class="c-dim">"ts":1797081965236,<wbr></span>"dir":"out",<wbr>"frame":{"jsonrpc":"2.0",<wbr>"id":0,<wbr>"result":{"outcome":{"outcome":"selected",<wbr>"optionId":"allow-once"}}}}</div>
+<div class="ln"><span class="c-dim">…</span></div>
+<div class="ln jl">{"seq":24,<wbr><span class="c-dim">"ts":1797081965236,<wbr></span>"dir":"in",<wbr>"frame":{"id":"gpdahy.gdub-5",<wbr>"jsonrpc":"2.0",<wbr>"result":{"stopReason":"end_turn",<wbr>"usage":{…}}}}</div>
+</div></div>
+<figcaption class="small c-dim"><span class="c-ink">fig. 3</span> · output. Abridged, from a run against sulky's test agent, a scripted fake agent and not a model, on 2026-12-12 in a throwaway home. Lines of <span class="code">events.jsonl</span> in order; <span class="code">…</span> stands for lines left out and inside a line for values left out. Paths are shortened to <span class="code">~/.sulky</span>. The words PERMIT and EDIT in the prompts are keywords the test agent acts on.</figcaption>
+</figure>
+<div class="col">
+<p class="prose">Fig. 3 is the whole story of one approval: the prompt goes out (seq 17), the agent asks (seq 20, in the signal colour because it waits for you), the answer goes out (seq 21), the turn ends (seq 24).</p>
+<p class="prose c-dim">The limit: a log is complete, and it is a file. Nobody wants to read it to learn that an agent is waiting. Something has to read it for you.</p>
+</div>
+</section>
+
+{{- /* src: ARCHITECTURE.md § State: the fold (states, overlays, rollup and inbox order), § SQLite and config.toml (held prompts, held starts, derived index), § Workspaces and git (turn snapshots "not part of the fold"); docs/model.md "State is a fold of the log"; docs/guide/sessions.md § Session states and the inbox; evidence: fold run on events.jsonl */ -}}
+<section id="fold" class="wrap sec">
+<hr class="hr-strong">
+<h2 class="disp h2" style="max-width: 760px;"><span class="c-dim">3</span> state is a fold of the log</h2>
+<div class="col">
+<p class="prose">What a session is doing (running, waiting for an approval, rate limited) is not stored as a fact. It is computed from the log by a pure function, <span class="code">attention.Fold</span>: the same log always gives the same state. Live updates and recovery run the same code. Fig. 4 runs it over the file of fig. 3.</p>
+</div>
+<figure id="fig4" class="fig">
+<div class="term"><div class="pad" style="padding: 12px 16px;">
+<div class="ln"><span class="c-dim">  seq  dir  frame                               state after</span></div>
+<div class="rule"></div>
+<div class="ln">    1  sys  started                             <span class="c-dim">starting</span></div>
+<div class="ln">    5  in   result of session/new               <span class="c-cyan">awaiting_input</span></div>
+<div class="ln">    8  out  session/prompt                      <span class="c-green">running</span></div>
+<div class="ln">   12  in   result of the prompt: end_turn      <span class="c-cyan">awaiting_input</span></div>
+<div class="ln">   17  out  session/prompt                      <span class="c-green">running</span></div>
+<div class="ln">   20  in   session/request_permission          <span class="c-sig">needs_approval</span></div>
+<div class="ln">   21  out  response: allow-once                <span class="c-green">running</span></div>
+<div class="ln">   24  in   result of the prompt: end_turn      <span class="c-cyan">awaiting_input</span></div>
+<div class="ln">   26  out  session/prompt                      <span class="c-green">running</span></div>
+<div class="ln">   29  in   result of the prompt: end_turn      <span class="c-cyan">awaiting_input</span></div>
+</div></div>
+<figcaption class="small c-dim"><span class="c-ink">fig. 4</span> · output. The state after each frame that changed it, from running sulky's own <span class="code">attention.Fold</span> over the whole file of fig. 3 on 2026-12-12; rows where nothing changed are left out. The frame column is plain words for what the file holds, and the states are the raw names the API uses.</figcaption>
+</figure>
+<div class="col">
+<p class="prose">Three things follow.</p>
+<ul class="know prose">
+<li><strong>A restart changes nothing.</strong> The daemon folds every log again from seq 1 and gets the state the old daemon had. Nothing that matters lives only in memory.</li>
+<li><strong>Time is not in the log, so it is not in the fold.</strong> Two states depend on the clock or on your intent: stalled (running, but no message for ten minutes by default) and handed off. They are overlays on top of the folded state, because folding the same log twice must give the same result at any time.</li>
+<li><strong>One order serves the inbox and the board.</strong> A project shows its most urgent state, and the inbox sorts by it, then by how long the entry has waited:</li>
+</ul>
+<p class="small mono" style="margin: 0;"><span class="c-sig">approval</span> <span class="c-dim">›</span> <span class="c-red">error</span> <span class="c-dim">›</span> <span class="c-red">setup failed</span> <span class="c-dim">›</span> <span class="c-yellow">rate limit</span> <span class="c-dim">›</span> <span class="c-yellow">stalled</span> <span class="c-dim">›</span> <span class="c-cyan">waiting</span> <span class="c-dim">›</span> <span class="c-green">running</span> <span class="c-dim">›</span> <span class="c-dim">starting</span> <span class="c-dim">›</span> <span class="c-blue">handed off</span> <span class="c-dim">›</span> <span class="c-dim">idle</span></p>
+<p class="prose">The log is the source of truth for what a session did. The database beside it, SQLite, is an index and a cache; the search index is rebuilt from the logs if you delete its rows. Two things have no log to rebuild them from, so they are stored: prompts you held back to send later, and a workspace's first prompt, held while its setup runs. The turn snapshots of section 7 and the files a shell command wrote, which sulky finds by comparing the folder before and after, describe your working tree, not the conversation, so they are not in the log either.</p>
+<p class="prose c-dim">The limit: something has to attach to every shim, read every log, keep your configuration and talk to git. That is the daemon.</p>
+</div>
+</section>
+
+{{- /* src: ARCHITECTURE.md § Processes (daemon start, who starts the daemon), § SQLite and config.toml, § Recovery, handoff, reclaim, § Concurrency and backpressure, § The shim and the event log (Versions, request ids); docs/model.md "Shims outlive daemon versions", "The daemon never waits on an agent", "config.toml is the source of truth"; internal/daemon/daemon.go (Run); tests TestProtocolPinned, TestUpdateUnderRunningSession; evidence daemon-restart.log, events.jsonl seq 25-29 */ -}}
+<section id="daemon" class="wrap sec">
+<hr class="hr-strong">
+<h2 class="disp h2" style="max-width: 760px;"><span class="c-dim">4</span> the daemon restarts, the agents don't</h2>
+<div class="col">
+<p class="prose"><span class="code">sulky daemon</span> is the one long-lived process. It owns the configuration, the database, the workspaces and the API socket, and it reaches agents only through shims. On a Mac, launchd starts it: through the agent <span class="code">sulky install</span> writes, or through the one inside the app. On Linux it is a systemd user unit.</p>
+<p class="prose">Two files, two jobs. <span class="code">config.toml</span> is the source of truth for projects and harnesses. Every write sulky makes to it is a text edit, so your comments survive; the result is checked as a whole before it is saved, and an invalid file is rejected while the previous configuration stays in force. <span class="code">sulky.db</span> is SQLite without cgo, an index and a cache.</p>
+<p class="prose">The daemon never waits on an agent. It answers agents' requests asynchronously. It writes to a shim through a queue and never while holding a lock the other direction needs; a write that fails or times out closes the connection instead of leaving half a line, and the session reattaches. A client that falls behind loses events and then gets one <span class="code">resync</span>, the cue to fetch a fresh snapshot. Every git call has a timeout and a process group of its own, so a hanging hook or credential helper can be killed with its children.</p>
+<p class="prose">When a daemon starts, it does this:</p>
+</div>
+<figure id="fig5" class="fig">
+<div class="term" role="img" aria-label="A trail of the daemon&#x27;s start: open the store, read the config, listen on the socket, reattach each shim and fold its log, start the loops."><div class="pad" style="padding: 12px 16px;">
+<div class="ln"><span class="c-dim"> ┌</span> lock the home (one daemon per home), open <span class="c-ink">sulky.db</span></div>
+<div class="ln"><span class="c-dim"> ├</span> read <span class="c-ink">config.toml</span> and check it as a whole</div>
+<div class="ln"><span class="c-dim"> ├</span> mark sessions the system ended (shutdown, logout) as stopped</div>
+<div class="ln"><span class="c-dim"> ├</span> mark the open sessions as being reattached</div>
+<div class="ln"><span class="c-dim"> ├</span> listen on <span class="c-ink">run/sulky.sock</span></div>
+<div class="ln"><span class="c-dim"> ├</span> reattach each shim, eight at a time, under its workspace's lock</div>
+<div class="ln"><span class="c-dim"> │   ├</span> <span class="c-ink">hello</span> from seq 1: the shim replays the log, the daemon folds it from the start</div>
+<div class="ln"><span class="c-dim"> │   ├</span> what arrived while nobody listened is answered now: open approvals go through the policies again</div>
+<div class="ln"><span class="c-dim"> │   └</span> no shim socket, or no answer: fold the log, mark the session ended (stopped, or error)</div>
+<div class="ln"><span class="c-dim"> └</span> start the notifier, the git check, the search index, the pull request poll</div>
+</div></div>
+<figcaption class="small c-dim"><span class="c-ink">fig. 5</span> · drawing. What a daemon does at start, from the code (<span class="code">daemon.Run</span>, <span class="code">Supervisor.Recover</span>).</figcaption>
+</figure>
+<div class="col">
+<p class="prose">The newest connection to a shim wins, so a new daemon takes over from a dead one without any handshake. Kill the daemon, update it, let it crash: the shims were started apart from it and do not notice. Fig. 6 shows one.</p>
+</div>
+<figure id="fig6" class="fig">
+<div class="term"><div class="pad" style="padding: 12px 16px;">
+<div class="ln"><span class="c-dim">daemon-restart.log</span></div>
+<div class="ln">time=2026-12-12T14:26:25.501+01:00 level=INFO msg="<span class="c-green">recovered session</span>" session=62d2it7ea4h6 workspace=shop/round-vat</div>
+<div class="ln">time=2026-12-12T14:26:25.501+01:00 level=INFO msg="sulky daemon ready" home=~/.sulky socket=~/.sulky/run/sulky.sock version=dev</div>
+<div class="rule"></div>
+<div class="ln"><span class="c-dim">~/.sulky/sessions/62d2it7ea4h6/events.jsonl</span></div>
+<div class="ln jl">{"seq":25,<wbr><span class="c-dim">"ts":1797081965236,<wbr></span>"dir":"in",<wbr>"frame":{"jsonrpc":"2.0",<wbr>"method":"session/update",<wbr>"params":{"sessionId":"fake-1797081946064033000",<wbr>"update":{"cost":{"amount":0.25,<wbr>"currency":"USD"},<wbr>"sessionUpdate":"usage_update",<wbr>"size":200000,<wbr>"used":1200}}}}</div>
+<div class="ln"><span class="c-dim">— not in the file: the daemon is killed here and started again —</span></div>
+<div class="ln jl">{"seq":26,<wbr><span class="c-dim">"ts":1797081996472,<wbr></span>"dir":"out",<wbr>"frame":{"jsonrpc":"2.0",<wbr>"id":"<span class="c-ink">pfaovq.sach-1</span>",<wbr>"method":"session/prompt",<wbr>"params":{"sessionId":"fake-1797081946064033000",<wbr>"prompt":[{"type":"text",<wbr>"text":"still there"}]}}}</div>
+<div class="ln jl">{"seq":28,<wbr><span class="c-dim">"ts":1797081996473,<wbr></span>"dir":"in",<wbr>"frame":{"jsonrpc":"2.0",<wbr>"method":"session/update",<wbr>"params":{"sessionId":"fake-1797081946064033000",<wbr>"update":{"content":{"text":"echo: still there",<wbr>"type":"text"},<wbr>"sessionUpdate":"agent_message_chunk"}}}}</div>
+<div class="ln jl">{"seq":29,<wbr><span class="c-dim">"ts":1797081996473,<wbr></span>"dir":"in",<wbr>"frame":{"id":"pfaovq.sach-1",<wbr>"jsonrpc":"2.0",<wbr>"result":{"stopReason":"end_turn",<wbr>"usage":{…}}}}</div>
+</div></div>
+<figcaption class="small c-dim"><span class="c-ink">fig. 6</span> · output. Abridged, from a run against sulky's test agent, a scripted fake agent and not a model, on 2026-12-12 in a throwaway home. The daemon was killed after seq 25 and started again; the kill itself is in neither file. In the log, the home is shortened to <span class="code">~/.sulky</span>.</figcaption>
+</figure>
+<div class="col">
+<ul class="know prose">
+<li>There is no second <span class="code">started</span> record between seq 25 and seq 26. The only one in the file is seq 1, so the shim and the agent are the same processes.</li>
+<li>Seq 26 carries the <span class="code">sessionId</span> of seq 8. The prompt reached the same agent conversation.</li>
+<li>The request id prefix changed from <span class="code">gpdahy.gdub-</span> to <span class="code">pfaovq.sach-</span>. Every attach prefixes its ids with the daemon's boot id and a nonce, so a replayed response can never be matched to the wrong request.</li>
+</ul>
+<p class="prose"><strong>Shims outlive daemon versions.</strong> An update replaces the sulky binary under running shims. They keep running the old code, and the new daemon attaches to them. So the shim protocol, the log format and the API only grow. A shim announces its protocol in its <span class="code">started</span> record (<span class="code">"protocol":3</span> in fig. 3), and the daemon uses a newer operation only with a shim that announced it. The API's version changes only when something is removed or changes meaning. Two tests hold this: <span class="code">TestProtocolPinned</span> pins the wire format, and <span class="code">TestUpdateUnderRunningSession</span> replaces the binary under a running session.</p>
+<p class="prose">While no daemon runs, nothing answers the agent's requests. The shim keeps the log, and the agent waits. The new daemon sends any approval that arrived meanwhile through your policies again.</p>
+<p class="prose c-dim">The limit: the daemon is now the one thing every interface needs. It should be the only way to it.</p>
+</div>
+</section>
+
+{{- /* src: ARCHITECTURE.md § The API (transport, peer check, live updates, "For other languages"), § Processes (what survives what); docs/model.md "One way in"; docs/guide/harnesses.md § Security and billing (Network); docs/guide/harnesses.md § Remote use; internal/daemon/api_test.go TestAPIContract */ -}}
+<section id="api" class="wrap sec">
+<hr class="hr-strong">
+<h2 class="disp h2" style="max-width: 760px;"><span class="c-dim">5</span> one way in</h2>
+<div class="col">
+<p class="prose">The terminal UI, the command line and the Mac app reach the daemon in one way: JSON-RPC 2.0, one JSON object per line, over the Unix socket <span class="code">~/.sulky/run/sulky.sock</span>. The socket is mode 0600 in a directory with mode 0700, and the server also refuses a connection from another user. sulky opens no TCP port. To use a daemon on another machine, you forward its socket over SSH.</p>
+<p class="prose">No client reads the database or touches the files. A client takes a snapshot (<span class="code">status</span>, which carries a revision), subscribes to topics and applies events in order; on a <span class="code">resync</span> it takes a fresh snapshot. So any client can be closed, opened or replaced without losing anything, and a new interface needs no access the others lack.</p>
+<p class="prose">The contract is the Go types in <span class="code">internal/api/types.go</span>. <span class="code">make api</span> generates <span class="code">api/schema.json</span> from them, a JSON Schema for every method and event, and the Swift types the Mac app uses. <span class="code">TestAPIContract</span> fails when a method has no handler, or the other way round.</p>
+</div>
+<figure id="fig7" class="fig">
+<div class="term" role="img" aria-label="The terminal UI, the command line and the Mac app connect to the daemon over one Unix socket. The daemon connects to one shim per session and one terminal shim per terminal."><div class="pad" style="padding: 12px 16px;">
+<div class="ln">      sulky ui            sulky CLI           sulky.app</div>
+<div class="ln"><span class="c-dim">          └───────────────────┼───────────────────┘</span></div>
+<div class="ln"><span class="c-dim">                              │   JSON-RPC 2.0, one object per line</span></div>
+<div class="ln"><span class="c-dim">                              │   ~/.sulky/run/sulky.sock, mode 0600</span></div>
+<div class="ln"><span class="c-dim">                       ┌──────┴───────┐</span></div>
+<div class="ln"><span class="c-dim">                       │</span>    <span class="b">daemon</span>    <span class="c-dim">│</span>  <span class="c-dim">sulky.db · config.toml</span></div>
+<div class="ln"><span class="c-dim">                       └──────┬───────┘</span></div>
+<div class="ln"><span class="c-dim">          ┌───────────────────┴───────────────────┐</span></div>
+<div class="ln">        shim                shim                tshim<span class="c-dim">     one socket per shim: run/s/&lt;id&gt;.sock, terminals run/t/</span></div>
+<div class="ln"><span class="c-dim">          │                   │                   │</span></div>
+<div class="ln">        agent               agent         shell, run, setup<span class="c-dim">     ACP over stdio</span></div>
+<div class="ln"><span class="c-dim">    events.jsonl        events.jsonl</span></div>
+</div></div>
+<figcaption class="small c-dim"><span class="c-ink">fig. 7</span> · drawing. Every interface reaches the daemon by the same socket.</figcaption>
+</figure>
+<div style="overflow-x: auto;">
+<table class="tbl" style="min-width: 760px;">
+<caption>table 1 · what each part sees. From the architecture notes and the security guide.</caption>
+<thead><tr><th scope="col" style="width: 16%;">part</th><th scope="col" style="width: 42%;">sees</th><th scope="col" style="width: 42%;">does not</th></tr></thead>
+<tbody>
+<tr><th scope="row" class="row">agent</th><td>Its working directory and whatever your user can reach, since there is no sandbox. An environment of sulky's choosing (fig. 11).</td><td>The daemon's own environment, or an API key your billing mode does not use.</td></tr>
+<tr><th scope="row" class="row">shim</th><td>Every frame between the daemon and one agent, both directions, in order.</td><td>Meaning. It works out the turn number and nothing else. It decides nothing.</td></tr>
+<tr><th scope="row" class="row">daemon</th><td>Every session's log, through its shim. The configuration, the database, the git state of your workspaces.</td><td>The agent beyond what it says in ACP frames and what git shows. It never waits for the agent, and it reaches it only through a shim.</td></tr>
+<tr><th scope="row" class="row">client</th><td>What the API returns, and the events it subscribed to.</td><td>Your files and the database. A client never opens either.</td></tr>
+<tr><th scope="row" class="row">the network</th><td>What you send to a forge, and what ntfy gets: the state by default, not the agent's text. sulky opens no port.</td><td>The socket. It answers your user only.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="col">
+<p class="prose c-dim">The limit: so far sulky knows how to run a process and keep its log. It does not yet know what any given agent is, or how to ask it for anything.</p>
+</div>
+</section>
+
+{{- /* src: ARCHITECTURE.md § Harnesses and ACP, § The life of a session (plan, approvals), § The shim and the event log; docs/guide/harnesses.md § Harnesses (table, billing, versions, overriding), docs/guide/sessions.md § Approvals and policies (options, chained commands, allow_compound), docs/guide/workspaces.md § Handing a session over; README.md "Not available through ACP"; docs/spikes/claude-code.md (AskUserQuestion); docs/model.md "Harness-neutral projects", "Nothing destructive without the person" */ -}}
+<section id="harnesses" class="wrap sec">
+<hr class="hr-strong">
+<h2 class="disp h2" style="max-width: 760px;"><span class="c-dim">6</span> four agents, one protocol, one table</h2>
+<div class="col">
+<p class="prose">sulky drives Claude Code, Codex, OpenCode and Antigravity CLI through ACP. It has its own small ACP client, not an SDK: the Go SDK that was available matched requests to responses only in memory, which does not fit a design where every frame is replayed from a log after a restart.</p>
+<p class="prose">What differs between the agents lives in one table: <span class="code">builtinHarness</span> in the code, overridden field by field by a <span class="code">[harness.&lt;name&gt;]</span> block in your <span class="code">config.toml</span>. The supervisor has no branch per harness. A block with a new name adds any ACP agent.</p>
+</div>
+<div style="overflow-x: auto;">
+<table class="tbl" style="min-width: 980px;">
+<caption>table 2 · four rows of that table, from the harnesses guide. <span class="code">{cwd}</span> and <span class="code">{id}</span> are filled in per session.</caption>
+<thead><tr><th scope="col" style="width: 15%;"><br></th><th scope="col"><span class="code">claude</span></th><th scope="col"><span class="code">opencode</span></th><th scope="col"><span class="code">codex</span></th><th scope="col"><span class="code">antigravity</span></th></tr></thead>
+<tbody>
+<tr><th scope="row" class="row">command</th><td><span class="code">npx -y @agentclientprotocol/claude-agent-acp@&lt;pinned&gt;</span></td><td><span class="code">opencode acp</span></td><td><span class="code">npx -y @agentclientprotocol/codex-acp@&lt;pinned&gt;</span></td><td><span class="code">agy acp</span></td></tr>
+<tr><th scope="row" class="row">billing</th><td>your Claude subscription</td><td>the providers set up in OpenCode</td><td>your ChatGPT subscription</td><td>your Google login</td></tr>
+<tr><th scope="row" class="row">asks, with <span class="code">approvals = "ask"</span></th><td>ACP mode <span class="code">default</span></td><td>a permission config in <span class="code">OPENCODE_CONFIG_CONTENT</span></td><td>ACP mode <span class="code">read-only</span></td><td>ACP mode <span class="code">default</span></td></tr>
+<tr><th scope="row" class="row">resume in its own CLI</th><td><span class="code">cd {cwd} &amp;&amp; claude --resume {id}</span></td><td><span class="code">cd {cwd} &amp;&amp; opencode --session {id}</span></td><td><span class="code">cd {cwd} &amp;&amp; codex resume --disable daemon_auto_start {id}</span></td><td><span class="code">cd {cwd} &amp;&amp; agy --conversation {id}</span></td></tr>
+</tbody>
+</table>
+</div>
+<div class="col">
+<p class="prose"><strong>Approvals.</strong> When an agent needs permission, it sends one ACP request with a list of options. sulky picks an option by its <em>kind</em> (<span class="code">allow_once</span>, <span class="code">allow_always</span>, <span class="code">reject_once</span>, <span class="code">reject_always</span>), never by its id, because the ids differ per harness. In fig. 3 the test agent's ids are <span class="code">allow-once</span> and <span class="code">reject</span>; another agent names them otherwise. An approval is called <span class="code">&lt;session&gt;:&lt;seq&gt;</span>, the position of the request in the log, because an agent's own request ids start again at 0 with every process.</p>
+</div>
+<figure id="fig8" class="fig">
+<div class="term" role="img" aria-label="An approval request goes from the agent through the shim to the fold and the policies; the daemon answers with an option picked by kind."><div class="pad" style="padding: 12px 16px;">
+<div class="ln"><span class="c-dim"> ┌</span> <span class="c-ink">agent</span>    <span class="c-sig">session/request_permission</span>: options <span class="c-ink">allow_once</span> “Yes” (id allow-once), <span class="c-ink">reject_once</span> “No” (id reject)</div>
+<div class="ln"><span class="c-dim"> ├</span> <span class="c-ink">shim</span>     logs it as seq 20 and passes it on</div>
+<div class="ln"><span class="c-dim"> ├</span> <span class="c-ink">fold</span>     <span class="c-sig">needs_approval</span>. The approval is called <span class="c-ink">&lt;session&gt;:&lt;seq&gt;</span>, here <span class="c-ink">62d2it7ea4h6:20</span></div>
+<div class="ln"><span class="c-dim"> ├</span> <span class="c-ink">policy</span>   the project's rules, in order; the first match wins; no match means ask</div>
+<div class="ln"><span class="c-dim"> │   ├</span> allow or deny: the daemon answers at once</div>
+<div class="ln"><span class="c-dim"> │   └</span> ask: it goes to the inbox and the notifications; you answer with approve or deny</div>
+<div class="ln"><span class="c-dim"> └</span> <span class="c-ink">daemon</span>   picks the option by its kind, not its id, and writes the response (seq 21): <span class="c-ink">allow-once</span></div>
+</div></div>
+<figcaption class="small c-dim"><span class="c-ink">fig. 8</span> · drawing. One approval from request to answer, with the values of fig. 3.</figcaption>
+</figure>
+<div class="col">
+<p class="prose">Your rules are blocks in <span class="code">config.toml</span> that match the kind of tool, a command, a path or one MCP tool. They run in order and the first match wins. When an allow rule matches, sulky picks <span class="code">allow_once</span> whenever the agent offers it.</p>
+<p class="prose">An allow rule never allows a command that chains, backgrounds, substitutes or redirects: <span class="code">;</span> <span class="code">&amp;</span> <span class="code">&amp;&amp;</span> <span class="code">|</span> <span class="code">||</span> <span class="code">`</span> <span class="code">$(</span> <span class="code">&lt;</span> <span class="code">&gt;</span> or a line break. Such a command skips the rule, so a later deny rule still wins, and when nothing else matches, sulky asks you. A rule can opt in with <span class="code">allow_compound = true</span>.</p>
+<p class="prose">In a project with <span class="code">approvals = "ask"</span>, every harness asks before edits and commands. How that is done differs per harness, which is why it sits in the table. In such a project nothing switches a session into a mode that stops asking unless you confirm it.</p>
+<p class="prose"><strong>What ACP can't carry.</strong> Claude's questions with choices are not available through its adapter; Claude asks in plain text, and the session simply waits. Rewinding in place is not available either, so sulky's rewind forks a new session instead. For those, hand the session off.</p>
+<p class="prose">A handoff waits for the turn to end, stops the harness and prints the harness's own resume command from the table. It refuses while an approval is open: answer that first. From then on sulky sends the session nothing. Reclaim starts the harness again in the same workspace and loads the agent's session with ACP <span class="code">session/load</span>, so the conversation continues with its context. The new shim appends to the same <span class="code">events.jsonl</span>, and its <span class="code">started</span> record begins a new epoch of the same session. Only a workspace's newest session can be reclaimed.</p>
+<p class="prose c-dim">The limit: an agent that can be driven still needs somewhere to work, and two agents in one folder step on each other.</p>
+</div>
+</section>
+
+{{- /* src: ARCHITECTURE.md § Workspaces and git (kinds, ports, scripts, "git and repo code", turn snapshots), § Forge, commits, conflicts (commits, hooks); docs/guide/workspaces.md § Workspaces (what ws new does), § Rewinding a session; docs/guide/harnesses.md § Security and billing (Background reads); docs/model.md "One harness per workspace", "Money and secrets…" (background reads), "Commits carry the truth"; docs/reference/configuration.md (port_range, port_block, setup); internal/workspace/snapshot.go (SnapshotRef); tests TestBackgroundGitRunsNoRepoCode, TestBackgroundGitSkipsSubmodules */ -}}
+<section id="workspaces" class="wrap sec">
+<hr class="hr-strong">
+<h2 class="disp h2" style="max-width: 760px;"><span class="c-dim">7</span> a workspace per task, git as the witness</h2>
+<div class="col">
+<p class="prose">A task gets a workspace: a directory with one git worktree per repo, a branch <span class="code">sulky/&lt;name&gt;</span>, a block of ports and terminals of its own. By default two tasks never share files, and every dev server has a port of its own. A workspace can also work in the project folder itself (a direct workspace); then several can share it, and sulky tells you so.</p>
+</div>
+<figure id="fig9" class="fig">
+<div class="term" role="img" aria-label="A workspace directory with one git worktree per repo, a port block, copied files and a setup script."><div class="pad" style="padding: 12px 16px;">
+<div class="ln"><span class="c-ink">~/.sulky/worktrees/shop/round-vat/</span></div>
+<div class="ln"><span class="c-dim">├</span> site/    a git worktree of the repo ~/git/shop-site, on <span class="c-ink">sulky/round-vat</span>, from the repo's base</div>
+<div class="ln"><span class="c-dim">└</span> api/     a git worktree of the repo ~/git/shop-api, on <span class="c-ink">sulky/round-vat</span>, from main</div>
+<div class="rule"></div>
+<div class="ln"><span class="c-dim">ports   </span>  the lowest free block of 10 in 20000–29999 (the defaults) whose first port can be bound now: $PORT … $PORT+9</div>
+<div class="ln"><span class="c-dim">files   </span>  copy_files, such as .env, copied from the main checkout; never a change, never committed</div>
+<div class="ln"><span class="c-dim">setup   </span>  your setup script, in the workspace's terminal “setup”; if it fails, the workspace waits in the inbox</div>
+</div></div>
+<figcaption class="small c-dim"><span class="c-ink">fig. 9</span> · drawing. What <span class="code">sulky ws new</span> sets up for the workspace of fig. 3, drawn from the guide's example project and the defaults of the configuration reference.</figcaption>
+</figure>
+<div class="col">
+<p class="prose">Start, reclaim, handoff and archive take the same lock per workspace, so two agents never end up in one worktree.</p>
+<p class="prose"><strong>Turn snapshots.</strong> What one turn changed cannot come from the agents' own reports: their diffs differ per harness, and a shell command's edits appear in none of them. So sulky asks git. Before a prompt goes out and when a turn ends, it records each repo's working tree as a commit (tracked and untracked files, without ignored ones), on a ref of its own, <span class="code">refs/sulky/snapshots/&lt;workspace id&gt;</span>. Your branch is not touched, and the ref keeps the objects from <span class="code">git gc</span>.</p>
+</div>
+<figure id="fig10" class="fig">
+<div class="term" role="img" aria-label="Your branch holds your commits; a separate snapshot ref holds one commit per snapshot of the working tree."><div class="pad" style="padding: 12px 16px;">
+<div class="ln"><span class="c-dim">refs/heads/</span><span class="c-ink">sulky/round-vat</span>             base ─── A ─── B ─── C                     <span class="c-dim">your commits</span></div>
+<div class="ln"><span class="c-dim">refs/sulky/snapshots/</span><span class="c-ink">&lt;workspace id&gt;</span>    merge-base ─── s1 ─── s2 ─── s3 ─── s4     <span class="c-dim">the whole working tree, before each prompt and at each turn's end</span></div>
+</div></div>
+<figcaption class="small c-dim"><span class="c-ink">fig. 10</span> · drawing. Snapshots live on a ref of their own, beside your branch.</figcaption>
+</figure>
+<div class="col">
+<p class="prose">A snapshot is made from a temporary copy of the index, so your real index is never touched, and it runs no hooks and signs nothing. From the chain sulky shows what a turn changed, and which turn wrote a line (a <span class="code">git blame</span> over the snapshots). A rewind to an earlier turn puts that turn's files back. It needs your confirmation, and the files it replaces stay in a new workspace named <span class="code">&lt;name&gt;-before-rewind</span>.</p>
+<p class="prose">A snapshot is a fact sulky saw, not part of the fold. A turn that ended while the daemon was down has no end snapshot, and its diff says so.</p>
+<p class="prose"><strong>Reading your repositories.</strong> sulky reads them all the time: status, diffs, the file tree, the overlap between workspaces. An agent can write to a repository's <span class="code">.git/config</span>, so these reads must not run code from it. They switch off fsmonitor, external diff drivers, textconv, signature checks and every configured clean or smudge filter. They set <span class="code">GIT_OPTIONAL_LOCKS=0</span>, so they take no <span class="code">index.lock</span> while an agent runs <span class="code">git add</span>, and they do not descend into submodules. A new background read has to be added to <span class="code">TestBackgroundGitRunsNoRepoCode</span>. The commands you run yourself, <span class="code">ws new</span>, <span class="code">ws commit</span> and <span class="code">ws push</span>, run your repository's hooks and filters like plain git.</p>
+<p class="prose"><strong>Who helped.</strong> A commit through sulky gets one <span class="code">Assisted-by: &lt;agent&gt; &lt;model&gt;</span> line per agent that did work in the workspace, never <span class="code">Co-Authored-By</span>. Where the trailers are on, a commit an agent makes also names its session and turn, through git hooks that sulky gives the agent's process only. They also run your repository's own hooks, with the same arguments, and never fail a commit themselves. Pushes are never forced.</p>
+<p class="prose c-dim">The limit: the work has to leave the machine somewhere, and the agents have to be paid for.</p>
+</div>
+</section>
+
+{{- /* src: ARCHITECTURE.md § Forge, commits, conflicts (forges, tokens), § Harnesses and ACP (Environment, Keys); docs/guide/harnesses.md § Harnesses (Billing), § Security and billing; docs/guide/workspaces.md § pull requests (Forges, Tokens); docs/guide/linux.md; docs/model.md "Money and secrets stay visible and explicit"; evidence events.jsonl seq 4 ([redacted]) */ -}}
+<section id="money" class="wrap sec">
+<hr class="hr-strong">
+<h2 class="disp h2" style="max-width: 760px;"><span class="c-dim">8</span> forges, money and secrets</h2>
+<div class="col">
+<p class="prose"><strong>Pull requests.</strong> sulky speaks the REST APIs of GitHub, GitLab (merge requests) and Forgejo directly; it needs neither <span class="code">gh</span>, <span class="code">glab</span> nor <span class="code">tea</span>. The host of a repository's <span class="code">origin</span> picks the account. A forge token goes only to the API of its own forge and host. sulky reads it from the keychain first, then from the forge's environment variable in the daemon's environment, and for GitHub last from <span class="code">gh auth token</span>. An agent can propose a pull request, which waits in your inbox; you open it, unless the project says <span class="code">agent_prs = "open"</span>.</p>
+<p class="prose"><strong>Billing.</strong> Every session records and shows its harness, its version and how it is billed: subscription, API key or provider. A subscription session never gets <span class="code">ANTHROPIC_API_KEY</span> or <span class="code">ANTHROPIC_AUTH_TOKEN</span>, even if you configured them, because they would switch billing to the API without you noticing; sulky warns that they are set. Sessions on an API key show their cost.</p>
+<p class="prose"><strong>Secrets.</strong> API keys come only from the macOS keychain. The environment of an agent is a whitelist, not the daemon's, and so is that of your setup scripts and shells (fig. 11). In a subscription session, a value in a harness's <span class="code">env</span> that refers to a secret-looking variable (<span class="code">$ANTHROPIC_API_KEY</span>, <span class="code">$X_TOKEN</span>) expands to nothing, so a key cannot slip in under another name. The tokens in an MCP server's <span class="code">env</span> and <span class="code">headers</span> are written to the log as <span class="code">[redacted]</span> by shims of protocol 2 and later (the <span class="code">session/new</span> frame of the file behind fig. 3 shows it); an older shim logs them as given, in a file only your user can read.</p>
+</div>
+<figure id="fig11" class="fig">
+<div class="term" role="img" aria-label="The whitelisted environment, what is added, and what is removed for a subscription session."><div class="pad" style="padding: 12px 16px;">
+<div class="ln"><span class="c-ink">the environment of an agent</span></div>
+<div class="rule"></div>
+<div class="ln">  <span class="c-dim">  </span> PATH HOME USER LOGNAME SHELL LANG LC_* TMPDIR TERM SSH_AUTH_SOCK __CF_USER_TEXT_ENCODING   <span class="c-dim">whitelisted from the daemon's environment</span></div>
+<div class="ln">  <span class="c-green">+ </span> the workspace's variables, and <span class="c-ink">env</span> from the harness's configuration</div>
+<div class="ln">  <span class="c-green">+ </span> the harness's ask setting, and the API key from the keychain when <span class="c-ink">auth = "api_key"</span></div>
+<div class="ln">  <span class="c-red">− </span> ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, <span class="c-dim">and the harness's key variable,</span> when <span class="c-ink">auth = "subscription"</span>, even if configured</div>
+</div></div>
+<figcaption class="small c-dim"><span class="c-ink">fig. 11</span> · drawing. What an agent's process gets in its environment.</figcaption>
+</figure>
+</section>
+
+{{- /* src: docs/guide/harnesses.md § Security and billing ("no sandbox yet"); README.md (requirements, "Not available through ACP"); docs/guide/linux.md (tier, requirements, api_key, Antigravity login, ntfy); docs/guide/app.md (macOS 26, Apple silicon); ARCHITECTURE.md § Processes (what survives what), § Recovery ("Ended with the system"), § Workspaces and git (snapshots); docs/PROJECT.md §17 Delivery status; docs/open-points.md */ -}}
+<section id="limits" class="wrap sec">
+<hr class="hr-strong">
+<h2 class="disp h2" style="max-width: 760px;"><span class="c-dim">9</span> what it costs you, and what it can't do</h2>
+<div class="col">
+<p class="prose">These are the limits the project's own documents list. The open points file is the live list.</p>
+<ul class="know prose">
+<li><strong>There is no sandbox.</strong> Agents run with your user's rights. Approvals, policies and the environment whitelist decide what sulky lets through; they do not confine the process. Use <span class="code">approvals = "ask"</span> in projects where that matters.</li>
+<li><strong>The Mac app needs macOS 26 or later, on Apple silicon.</strong></li>
+<li><strong>Linux is headless.</strong> The daemon, the command line and the terminal UI run as a systemd user unit, and you reach them over SSH, from a terminal or from the Mac app. There is no Linux GUI. It needs git 2.31 or later. Notifications go through ntfy. Billing by API key does not work there yet, because sulky keeps keys only in the macOS keychain, and forge tokens come from <span class="code">gh</span> or an environment variable. Where Antigravity keeps its login on Linux is not known yet, so <span class="code">sulky doctor</span> does not check it.</li>
+<li><strong>What ACP can't carry needs the native CLI.</strong> Claude's questions with choices, and rewinding in place. Hand the session off and reclaim it afterwards (section 6).</li>
+<li><strong>A shim that dies ends its session.</strong> The agent loses its pipes and normally exits, and the daemon marks the session as an error from its log.</li>
+<li><strong>A shutdown or logout ends the agents.</strong> sulky reads the system's records of them and marks those sessions stopped rather than failed; on Linux only a shutdown is recognised, and a logout without linger shows as an error. Reclaim loads their conversations again. A crash close to a recorded shutdown can be classed as stopped.</li>
+<li><strong>Background reads are blunt.</strong> With filters off, files that need one to compare, such as Git LFS files, may show as changed. sulky does not look inside submodules, so a worktree with a checked-out submodule counts as changed.</li>
+<li><strong>Attribution has gaps.</strong> A shell command's writes get no per-tool hunks, and concurrent writers in one folder can leave a file's attribution incomplete.</li>
+<li><strong>What an agent reports over ACP varies by adapter and version.</strong> sulky records what it observed per version in its probe findings. Nothing updates on its own.</li>
+<li><strong>The first signed macOS release is not published yet.</strong> Notarization and an update between published versions still need verification.</li>
+</ul>
+</div>
+</section>
+
+{{- /* src: AGENTS.md § The model in brief (the eleven lines); docs/model.md */ -}}
+<section id="guarantees" class="wrap sec" style="padding-bottom: 96px;">
+<hr class="hr-strong">
+<div style="display: flex; flex-wrap: wrap; gap: 24px 64px; justify-content: space-between;">
+<h2 class="disp h2" style="max-width: 640px;"><span class="c-dim">10</span> what you can rely on</h2>
+<p class="prose" style="max-width: 560px;">The project keeps eleven rules in every change. Here they are for the person using sulky. The contributors' version, with the code names, is the model page.</p>
+</div>
+<div style="overflow-x: auto;">
+<table class="tbl" style="min-width: 760px;">
+<thead><tr><th scope="col" style="width: 5%;">#</th><th scope="col" style="width: 29%;">you can rely on</th><th scope="col" style="width: 66%;">which means</th></tr></thead>
+<tbody>
+<tr><td class="c-dim mono">1</td><th scope="row" class="row">agents outlive sulky</th><td>Restart, update or crash the daemon, and the agents, terminals and dev servers it started keep running.</td></tr>
+<tr><td class="c-dim mono">2</td><th scope="row" class="row">updates strand nothing</th><td>A new daemon drives the shims of every older version. The shim protocol, the log format and the API only grow.</td></tr>
+<tr><td class="c-dim mono">3</td><th scope="row" class="row">one agent per workspace</th><td>Starting, reclaiming, handing off and archiving take turns, so two agents never share a worktree.</td></tr>
+<tr><td class="c-dim mono">4</td><th scope="row" class="row">state is rebuilt, not remembered</th><td>What a session is doing is computed from its log, so a restart gives the same answer.</td></tr>
+<tr><td class="c-dim mono">5</td><th scope="row" class="row">nothing waits on an agent</th><td>A slow agent, a slow client or a slow git call cannot stall the rest. Every git call has a timeout.</td></tr>
+<tr><td class="c-dim mono">6</td><th scope="row" class="row">one way in</th><td>Every interface uses the same API on a local socket. None reads your files or the database, and there is no network port.</td></tr>
+<tr><td class="c-dim mono">7</td><th scope="row" class="row">your config stays yours</th><td><span class="code">config.toml</span> is the source of truth. sulky edits it as text, so your comments stay.</td></tr>
+<tr><td class="c-dim mono">8</td><th scope="row" class="row">any agent, the same project</th><td>Instructions live in <span class="code">AGENTS.md</span>, MCP servers go to every harness, and what differs between harnesses sits in one table.</td></tr>
+<tr><td class="c-dim mono">9</td><th scope="row" class="row">commits say who helped</th><td>One <span class="code">Assisted-by: &lt;agent&gt; &lt;model&gt;</span> line per agent that worked, never <span class="code">Co-Authored-By</span>. You can turn it off.</td></tr>
+<tr><td class="c-dim mono">10</td><th scope="row" class="row">money and secrets stay visible</th><td>Every session shows how it is billed. A subscription session never gets an API key, keys live only in the keychain, and background reads run no code from your repositories.</td></tr>
+<tr><td class="c-dim mono">11</td><th scope="row" class="row">nothing destructive without you</th><td>Archiving, deleting a branch, pruning, pushing, modes that stop asking and rewinds each need your explicit say. Pushes are never forced.</td></tr>
+</tbody>
+</table>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 36px; align-items: center;">
+<a href="https://github.com/gethash/sulky/blob/main/docs/model.md" class="link brand small">the model, in full</a>
+<a href="/docs/architecture/" class="link brand small">architecture notes</a>
+<a href="https://github.com/gethash/sulky/blob/main/docs/open-points.md" class="link brand small">open points</a>
+<a href="/docs/" class="link brand small">getting started</a>
+</div>
+</section>
+
+{{ end }}

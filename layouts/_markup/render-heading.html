@@ -1,0 +1,5 @@
+{{- /* GitHub-compatible ids (markup.goldmark.parser.autoHeadingIDType), so every
+#anchor in the repository's documents lands. The self-link is for copying;
+Pagefind leaves it out of titles and excerpts. */ -}}
+<h{{ .Level }} id="{{ .Anchor }}">{{ .Text | safeHTML }}<a class="hlink" href="#{{ .Anchor }}" aria-label="link to this section" data-pagefind-ignore>#</a></h{{ .Level }}>
+{{- /**/ -}}

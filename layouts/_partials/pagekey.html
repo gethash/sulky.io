@@ -1,0 +1,8 @@
+{{- /* The page's key: "home", "404", or its section / bundle name ("docs",
+"workflows", "download", ...). A leaf bundle at the content root (content/download/)
+has no .Section, so the last element of its path stands in. */ -}}
+{{- $k := "" -}}
+{{- if .IsHome }}{{ $k = "home" }}
+{{- else if eq .Kind "404" }}{{ $k = "404" }}
+{{- else }}{{ $k = .Section | default (path.Base .Path) }}{{ end -}}
+{{- return $k -}}

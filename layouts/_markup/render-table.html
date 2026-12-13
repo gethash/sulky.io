@@ -1,0 +1,68 @@
+{{- /* Tables of the docs. On the configuration page a table with a key column
+(Key | Default | Meaning) is a list of definitions; on the two keys documents the
+key columns are keycaps; everything else is a plain table that scrolls
+sideways on a phone instead of breaking the page. */ -}}
+{{- $head := index .THead 0 -}}
+{{- $cols := len $head -}}
+{{- $first := "" -}}
+{{- range $i, $c := $head }}{{ if eq $i 0 }}{{ $first = $c.Text | plainify | lower }}{{ end }}{{ end -}}
+{{- $kv := and .Page.Params.kv (eq $first "key") (le $cols 3) -}}
+{{- $keys := .Page.Params.keys -}}
+{{- $keycols := slice "keys" "shortcut" "key" "single keys off" -}}
+{{- $cls := "tbl" -}}
+{{- if $kv }}{{ $cls = cond (eq $cols 2) "tbl kv kv2" "tbl kv" }}
+{{- else if $keys }}{{ $cls = cond (eq $cols 3) "tbl ktbl k3" "tbl ktbl" }}
+{{- else if ge $cols 4 }}{{ $cls = "tbl wide" }}{{ end -}}
+<div class="tblwrap{{ if $keys }} keystbl{{ end }}"><table class="{{ $cls }}">
+<thead>
+{{- range .THead }}<tr>{{ range . }}<th scope="col">{{ .Text | safeHTML }}</th>{{ end }}</tr>{{ end -}}
+</thead>
+<tbody>
+{{- range .TBody }}<tr>
+  {{- range $i, $c := . -}}
+    {{- $h := index $head $i -}}
+    {{- $iskey := and $keys (in $keycols (lower (plainify $h.Text))) -}}
+    {{- if $iskey -}}
+<td>
+      {{- $t := $c.Text | plainify | htmlUnescape | strings.TrimSpace -}}
+      {{- $names := slice "esc" "enter" "space" "tab" "pgup" "pgdown" "home" "end" -}}
+      {{- $prose := false -}}
+      {{- range split $t " " -}}
+        {{- range split . "/" -}}
+          {{- if and (findRE `^[A-Za-z]{3,}$` .) (not (in $names (lower .))) }}{{ $prose = true }}{{ end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if or $prose (eq $t "–") (eq $t "") -}}
+{{ $t }}
+      {{- else -}}
+<div class="keys">
+        {{- range split (replaceRE `\s+` " " $t) " " -}}
+          {{- $tok := strings.TrimSuffix "," . -}}
+          {{- if eq $tok "/" }}<span class="sep">/</span>
+          {{- else if eq $tok "or" }}<span class="sep">or</span>
+          {{- else if $tok -}}
+            {{- $pieces := split $tok "/" -}}
+            {{- range $pi, $p := $pieces -}}
+              {{- if $pi }}<span class="sep">/</span>{{ end -}}
+              {{- if $p -}}
+                {{- $mods := index (findRE `^[⌃⌥⇧⌘]+` $p 1) 0 | default "" -}}
+                {{- $rest := strings.TrimPrefix $mods $p -}}
+                {{- if and $mods $rest -}}
+<span class="chord">{{ range findRE `.` $mods }}<span class="key sm">{{ . }}</span>{{ end }}<span class="key sm">{{ $rest }}</span></span>
+                {{- else -}}
+<span class="key sm">{{ $p }}</span>
+                {{- end -}}
+              {{- end -}}
+            {{- end }} {{ end -}}
+        {{- end -}}
+</div>
+      {{- end -}}
+</td>
+    {{- else -}}
+<td>{{ $c.Text | safeHTML }}</td>
+    {{- end -}}
+  {{- end -}}
+</tr>{{ end -}}
+</tbody>
+</table></div>
+{{- /**/ -}}

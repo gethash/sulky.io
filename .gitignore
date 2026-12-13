@@ -1,0 +1,5 @@
+public/
+resources/_gen/
+.hugo_build.lock
+# written by scripts/release-json.sh (CI) or copied from testdata/ for a local test
+data/release.json

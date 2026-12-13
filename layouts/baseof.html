@@ -1,0 +1,20 @@
+{{- /* One frame for every page, on the paper ground. Two header/footer pairs:
+"site" for the product pages (home, workflows, architecture, download, 404) and
+"docs" for docs and the legal pages, which carry the search field. Pages fill
+"main"; a page that needs its own scripts fills "scripts". */ -}}
+{{- $docs := in (slice "docs" "impressum" "privacy") (partial "pagekey.html" .) -}}
+<!doctype html>
+<html lang="en">
+<head>
+{{ partial "head.html" . }}
+</head>
+<body class="page-{{ partial "pagekey.html" . }}">
+<div class="sk paper">
+{{ if $docs }}{{ partial "header-docs.html" . }}{{ else }}{{ partial "header-site.html" . }}{{ end }}
+{{ block "main" . }}{{ end }}
+{{ if $docs }}{{ partial "footer-docs.html" . }}{{ else }}{{ partial "footer-site.html" . }}{{ end }}
+</div>
+{{ partial "scripts.html" . }}
+{{ block "scripts" . }}{{ end }}
+</body>
+</html>

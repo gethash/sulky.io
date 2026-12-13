@@ -1,0 +1,21 @@
+{{- /* Mono blocks. `text` is a figure: its alignment (box drawing, trails) is
+the content. Everything else is a command or config block; # comments are
+dimmed, and in toml the [tables] are bold, as in the config example. Mermaid
+is not rendered: the documents draw their figures as text. */ -}}
+{{- $t := .Type -}}
+{{- if eq $t "mermaid" -}}
+  {{- errorf "docs: a mermaid block in %s (line %d): draw the figure as a ```text block instead" (.Page.Params.source | default .Page.Path) .Position.LineNumber -}}
+{{- end -}}
+{{- $code := .Inner | htmlEscape -}}
+{{- if eq $t "text" -}}
+<figure class="fig"><div class="term"><div class="pad"><pre class="ln">{{ $code }}</pre></div></div></figure>
+{{- else -}}
+  {{- if in (slice "" "bash" "sh" "shell" "toml" "ini" "console" "zsh") $t -}}
+    {{- $code = replaceRE `(?m)(^|\s)(#(?: [^\n]*)?)$` `${1}<span class="c-dim">${2}</span>` $code -}}
+  {{- end -}}
+  {{- if eq $t "toml" -}}
+    {{- $code = replaceRE `(?m)^(\[[^\n#]*?\]+)` `<strong>${1}</strong>` $code -}}
+  {{- end -}}
+<pre class="cmd"{{ with $t }} data-lang="{{ . }}"{{ end }}>{{ $code | safeHTML }}</pre>
+{{- end -}}
+{{- /**/ -}}

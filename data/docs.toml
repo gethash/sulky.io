@@ -1,0 +1,125 @@
+# The docs navigation: the groups and pages of the sidebar, in order. Each page
+# is one Markdown document of the sulky repository (mounted at assets/sulky/,
+# see hugo.toml), rendered by content/docs/_content.gotmpl. Links between
+# these documents become links between the pages (layouts/_markup/render-link.html).
+#
+# source  path in the sulky repository; the key to turn a relative link into a page URL
+# slug    the page's URL below /docs/ ("" is /docs/ itself)
+# title   the sidebar entry
+# h1      the page's title where the board names it differently from the document's first
+#         heading (the document's own is lowercased by the stylesheet)
+# blurb   one line for the page's description and for "previous" and "next"
+# sub     list the page's sections below its entry while it is the current page
+# link    an entry that is only an anchor on another page (not a page of its own)
+
+[[groups]]
+  title = "start"
+  [[groups.items]]
+    title = "getting started"
+    source = "docs/guide/getting-started.md"
+    h1 = "getting started"
+    slug = ""
+    blurb = "from installing sulky to a first pull request"
+  [[groups.items]]
+    title = "concepts"
+    link = "/docs/#concepts"
+  [[groups.items]]
+    title = "how it works"
+    link = "/docs/#how-it-works"
+
+[[groups]]
+  title = "guides"
+  [[groups.items]]
+    title = "terminal UI"
+    source = "docs/guide/tui.md"
+    h1 = "terminal UI"
+    slug = "tui"
+    sub = true
+    blurb = "sulky ui: the inbox, the board, the live session"
+  [[groups.items]]
+    title = "mac app"
+    source = "docs/guide/app.md"
+    h1 = "mac app"
+    slug = "app"
+    sub = true
+    blurb = "the window, the sidebar and the keys of the macOS app"
+  [[groups.items]]
+    title = "workspaces and pull requests"
+    source = "docs/guide/workspaces.md"
+    slug = "workspaces"
+    blurb = "worktrees, branches, commits, pull requests and handoff"
+  [[groups.items]]
+    title = "sessions, approvals, stops"
+    source = "docs/guide/sessions.md"
+    slug = "sessions"
+    blurb = "what a session is, how approvals and policies decide, and how to stop one"
+  [[groups.items]]
+    title = "harnesses and notifications"
+    source = "docs/guide/harnesses.md"
+    slug = "harnesses"
+    blurb = "Claude Code, Codex, OpenCode and Antigravity, and how sulky tells you"
+  [[groups.items]]
+    title = "sulky on Linux"
+    source = "docs/guide/linux.md"
+    slug = "linux"
+    blurb = "the daemon as a systemd user unit, reached over SSH"
+  [[groups.items]]
+    title = "troubleshooting"
+    source = "docs/guide/troubleshooting.md"
+    slug = "troubleshooting"
+    blurb = "where sulky keeps its files and what to check first"
+
+[[groups]]
+  title = "reference"
+  [[groups.items]]
+    title = "command line"
+    source = "docs/reference/cli.md"
+    h1 = "command line"
+    slug = "cli"
+    filter = "cli"
+    blurb = "every command and flag, generated from the command tree"
+  [[groups.items]]
+    title = "every key"
+    # Two documents on one page, with a terminal UI / mac app toggle. The first
+    # source is the page's own; the panels are pages that are not rendered by
+    # themselves (see _content.gotmpl).
+    source = "docs/reference/tui-keys.md"
+    slug = "keys"
+    filter = "keys"
+    h1 = "every key"
+    lead = "Both tables come straight from the code: the terminal UI's key table and the app's command register. ? in either shows the keys of the view you're in."
+    blurb = "the terminal UI's keys and the app's command register, generated from the code"
+    [[groups.items.panels]]
+      id = "keys-tui"
+      title = "terminal UI"
+      note = "Keys act on the selection. Where a key does different things, the third column says where."
+      source = "docs/reference/tui-keys.md"
+    [[groups.items.panels]]
+      id = "keys-app"
+      title = "mac app"
+      note = "Single keys act where a list, a card or the transcript has focus, never in a text field; Settings › Keyboard turns them off."
+      source = "docs/reference/app-keys.md"
+  [[groups.items]]
+    title = "configuration"
+    source = "docs/reference/configuration.md"
+    slug = "configuration"
+    kv = true
+    blurb = "every key of config.toml and its default"
+
+[[groups]]
+  title = "inside sulky"
+  [[groups.items]]
+    title = "architecture in depth"
+    source = "ARCHITECTURE.md"
+    slug = "architecture"
+    blurb = "how sulky works inside and why"
+  [[groups.items]]
+    title = "the guarantees"
+    source = "docs/model.md"
+    slug = "model"
+    blurb = "the properties every change keeps"
+  [[groups.items]]
+    title = "building and contributing"
+    source = "docs/development.md"
+    slug = "development"
+    blurb = "building sulky from source, testing and releasing"

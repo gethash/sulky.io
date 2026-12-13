@@ -1,0 +1,20 @@
+{{ define "main" }}
+
+{{- /* src: sulky's error voice (statement, dash, remedy), as in docs/guide/troubleshooting.md and the CLI's messages */ -}}
+<section class="wrap sect hero" style="--pt: 96px; --pb: 120px; --gap: 40px; display: flex; flex-direction: column;">
+<h1 class="disp h1" style="max-width: 760px;">404</h1>
+<div class="term" style="max-width: 640px;"><div class="pad">
+<div class="ln"><span class="c-red b">!</span> no page at this address – try the docs or search</div>
+</div></div>
+<nav aria-label="Where to go" class="paths brand" style="display: flex; flex-wrap: wrap; gap: 12px 32px; font-size: 15px; font-weight: 500;">
+<a href="/">home</a>
+<a href="/docs/">docs</a>
+</nav>
+<label class="s404">
+<span class="c-dim small">search</span>
+<input type="search" id="search" placeholder="commands, keys, settings" aria-label="search the docs" autocomplete="off">
+<span class="key sm">/</span>
+</label>
+<div id="search-results" hidden></div>
+</section>
+{{ end }}

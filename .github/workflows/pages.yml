@@ -1,0 +1,118 @@
+# Builds sulky.io and deploys it to GitHub Pages.
+#
+# The site is Hugo (plain, no theme) plus Pagefind for the docs search. Its docs
+# pages render Markdown from the sulky repository, which is checked out next to
+# this one (site/ and sulky/ side by side, so ../sulky resolves) at the latest
+# release tag, or at main while sulky has no release. The Download page reads
+# data/release.json, written here from the latest GitHub release.
+#
+# Runs on: a push to main, by hand, a daily schedule (so a new release shows up
+# even when nobody dispatched it), and repository_dispatch events that
+# gethash/sulky sends: "sulky-docs" (its docs changed) and "sulky-release" (a
+# release was published).
+#
+# Secret SULKY_READ_TOKEN: a fine-grained token with read-only "Contents" access
+# to gethash/sulky. It is only needed while that repository is private; the
+# checkout and the gh calls below use it. The Pages deployment itself uses the
+# workflow's own token.
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [sulky-docs, sulky-release]
+  schedule:
+    - cron: "17 4 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  HUGO_VERSION: "0.172.2"
+  PAGEFIND_VERSION: "1.6.0"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out sulky.io
+        uses: actions/checkout@v7
+        with:
+          path: site
+
+      - name: Pick the sulky ref (latest release tag, else main)
+        id: ref
+        env:
+          GH_TOKEN: ${{ secrets.SULKY_READ_TOKEN }}
+        run: |
+          tag=$(gh release list --repo gethash/sulky --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // empty')
+          echo "ref=${tag:-main}" >> "$GITHUB_OUTPUT"
+          echo "sulky ref: ${tag:-main}"
+
+      - name: Check out sulky
+        uses: actions/checkout@v7
+        with:
+          repository: gethash/sulky
+          ref: ${{ steps.ref.outputs.ref }}
+          token: ${{ secrets.SULKY_READ_TOKEN }}
+          path: sulky
+
+      - name: Write data/release.json
+        env:
+          GH_TOKEN: ${{ secrets.SULKY_READ_TOKEN }}
+        run: site/scripts/release-json.sh gethash/sulky
+
+      - name: Install Hugo and Pagefind
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/tools/bin" "$RUNNER_TEMP/dl"
+          cd "$RUNNER_TEMP/dl"
+
+          hugo="hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
+          curl -fsSLO "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/${hugo}"
+          curl -fsSLO "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_checksums.txt"
+          grep " ${hugo}\$" "hugo_${HUGO_VERSION}_checksums.txt" | sha256sum -c -
+          tar -xzf "$hugo" -C "$RUNNER_TEMP/tools/bin" hugo
+
+          pf="pagefind-v${PAGEFIND_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+          curl -fsSLO "https://github.com/Pagefind/pagefind/releases/download/v${PAGEFIND_VERSION}/${pf}"
+          curl -fsSLO "https://github.com/Pagefind/pagefind/releases/download/v${PAGEFIND_VERSION}/${pf}.sha256"
+          sha256sum -c "${pf}.sha256"
+          tar -xzf "$pf" -C "$RUNNER_TEMP/tools/bin" pagefind
+
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+
+      - name: Build
+        working-directory: site
+        env:
+          HUGO_PARAMS_SULKYREF: ${{ steps.ref.outputs.ref }}
+        run: |
+          hugo version
+          pagefind --version
+          hugo --gc --minify
+          pagefind --site public
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,81 @@
+{{- /*
+One page per entry of data/docs.toml. The Markdown is the sulky repository's own
+document (assets/sulky/<source>): its first heading becomes the page's title and
+is left out of the body, so the layout does not show it twice. Nothing is
+copied or rewritten otherwise; links, headings, tables and code blocks are
+shaped by the render hooks in layouts/_markup/.
+
+Raw HTML is off (hugo.toml), and GitHub drops what it takes for a tag too, so a
+placeholder such as <title> written outside backticks would vanish from the
+page. The text of the document is kept: such a "tag" outside code is escaped
+(fenced blocks, code spans and autolinks are left alone). The cure is backticks
+in the document; this only keeps the page honest until then.
+
+A page with `panels` (every key) has no body of its own: each panel is a page
+that is never rendered by itself, and the layout draws them side by side.
+*/ -}}
+{{- range $gi, $g := hugo.Data.docs.groups -}}
+{{- range $ii, $it := $g.items -}}
+{{- with $it.source -}}
+  {{- $params := dict
+        "source" $it.source
+        "group" $g.title
+        "navtitle" $it.title
+        "blurb" ($it.blurb | default "")
+        "sub" ($it.sub | default false)
+        "filter" ($it.filter | default "")
+        "kv" ($it.kv | default false)
+        "lead" ($it.lead | default "")
+        "h1" ($it.h1 | default "")
+  -}}
+  {{- $title := $it.h1 | default "" -}}
+  {{- $body := "" -}}
+  {{- if $it.panels -}}
+    {{- range $p := $it.panels -}}
+      {{- $r := resources.Get (printf "sulky/%s" $p.source) -}}
+      {{- if not $r -}}
+        {{- errorf "docs: %s (panel %q of %q) is missing in the sulky checkout" $p.source $p.id $it.title -}}
+      {{- end -}}
+      {{- $pt := index (findRESubmatch `\A# ([^\n]+)\n` $r.Content 1) 0 -}}
+      {{- $pbody := replaceRE `\A# [^\n]*\n+` "" $r.Content | replaceRE `\A\s*Generated from [^\n]*do not edit\.\n+` "" | replaceRE "(?s)(```.*?```|`[^`\n]*`)|<([a-zA-Z][^>\n`:]*)>" "${1}&lt;${2}&gt;" -}}
+      {{- $pbody = replace $pbody "&lt;&gt;" "" -}}
+      {{- $.AddPage (dict
+            "path" (printf "_panels/%s" $p.id)
+            "title" (index $pt 1)
+            "build" (dict "render" "never" "list" "never")
+            "params" (dict "source" $p.source "keys" true "panel" $p.id)
+            "content" (dict "mediaType" "text/markdown" "value" $pbody)
+      ) -}}
+    {{- end -}}
+    {{- $params = merge $params (dict "panels" $it.panels "keys" true) -}}
+  {{- else -}}
+    {{- $r := resources.Get (printf "sulky/%s" $it.source) -}}
+    {{- if not $r -}}
+      {{- warnf "docs: %s is not in the sulky checkout yet; the page %q is skipped" $it.source $it.title -}}
+    {{- else -}}
+      {{- $h := findRESubmatch `\A# ([^\n]+)\n` $r.Content 1 -}}
+      {{- if not $h -}}{{- errorf "docs: %s does not start with a # title" $it.source -}}{{- end -}}
+      {{- $title = $title | default (index (index $h 0) 1) -}}
+      {{- $body = replaceRE `\A# [^\n]*\n+` "" $r.Content | replaceRE `\A\s*Generated from [^\n]*do not edit\.\n+` "" | replaceRE "(?s)(```.*?```|`[^`\n]*`)|<([a-zA-Z][^>\n`:]*)>" "${1}&lt;${2}&gt;" -}}
+      {{- $body = replace $body "&lt;&gt;" "" -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if or $body $it.panels -}}
+    {{- $path := $it.slug -}}
+    {{- $page := dict
+          "title" $title
+          "description" ($it.blurb | default "")
+          "params" $params
+          "weight" (add (mul $gi 100) $ii)
+          "content" (dict "mediaType" "text/markdown" "value" $body)
+    -}}
+    {{- if $path -}}
+      {{- $page = merge $page (dict "path" $path) -}}
+    {{- else -}}
+      {{- $page = merge $page (dict "path" "getting-started" "url" "/docs/") -}}
+    {{- end -}}
+    {{- $.AddPage $page -}}
+  {{- end -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
