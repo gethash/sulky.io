@@ -1,34 +1,28 @@
-{{- /* The header of docs, impressum and privacy: wordmark and the page's
-label, the search field (id="search", results in #search-results, filled by
-search.js), the site nav. On phones (with JS) the search field and the nav fold
-behind two keys. Docs pages get a "contents" key for the docs sidebar (an element
-with id "docnav"); other pages a "menu" key for the site nav. */ -}}
+{{- /* The header of docs, impressum and privacy: the site's own header, then a
+second row in the same frame with the page's label and the search field
+(id="search", results in #search-results, filled by search.js). On phones (with
+JS) the field folds behind a "search" key; docs pages get a "contents" key for
+the docs sidebar (an element with id "docnav"). The site nav's own "menu" key
+comes from header-site. */ -}}
 {{- $docs := eq (partial "pagekey.html" .) "docs" -}}
 {{- $label := .Params.label | default (cond $docs "docs" .Title) -}}
-<header class="phdr">
-<div class="wrap phdr-in">
-<div class="phdr-id">
-<a href="/" aria-label="sulky, home" style="display: flex; color: var(--ink);">
-<img src="/img/wordmark-on-paper.svg" alt="" width="93" height="22" style="display: block;">
-</a>
+{{ partial "header-site.html" . }}
+<div class="wrap sub">
+<div class="sub-in">
+<div class="sub-id">
 <span class="brand c-dim" style="font-size: 14px; font-weight: 700;">{{ $label }}</span>
-</div>
-<div class="phdr-keys">
+<div class="sub-keys">
 <button type="button" class="key" aria-expanded="false" aria-controls="phdr-search">search</button>
-<button type="button" class="key" aria-expanded="false" aria-controls="{{ if $docs }}docnav {{ end }}phdr-nav">{{ if $docs }}contents{{ else }}menu{{ end }}</button>
+{{- if $docs }}
+<button type="button" class="key" aria-expanded="false" aria-controls="docnav">contents</button>
+{{- end }}
+</div>
 </div>
 <label id="phdr-search" class="phdr-search">
 <span class="c-dim small">search</span>
 <input type="search" id="search" placeholder="commands, keys, settings" aria-label="search the docs" autocomplete="off">
 <span class="key sm">/</span>
 </label>
-<nav id="phdr-nav" aria-label="Site" class="brand phdr-nav">
-<a href="/">home</a>
-<a href="/workflows/">workflows</a>
-<a href="/architecture/">architecture</a>
-<a href="/download/">download</a>
-<a href="{{ site.Params.repo }}">github</a>
-</nav>
 </div>
 <div id="search-results" hidden></div>
-</header>
+</div>

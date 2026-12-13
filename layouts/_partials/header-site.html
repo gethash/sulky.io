@@ -1,18 +1,21 @@
-{{- /* The product pages' nav. The current page gets class "sel" and aria-current. On
-phones (with JS) the nav and the two right-hand links fold into the "menu"
-key; without JS they simply wrap. The download link goes to #mac, or to
-#source while there is no release. */ -}}
+{{- /* The site's nav, on every page (the docs header calls this partial and adds its
+own row). The current page gets class "sel" and aria-current. On phones (with JS)
+the nav and the two right-hand links fold into the "menu" key; without JS they
+simply wrap. On the download page the button goes to #mac, or to #source while
+there is no release. */ -}}
 {{- $sec := partial "pagekey.html" . -}}
 {{- $is404 := eq .Kind "404" -}}
 {{- $rel := hugo.Data.release -}}
 {{- $dl := "/download/" -}}
 {{- if eq $sec "download" }}{{ $dl = "#source" }}{{ if and $rel $rel.version }}{{ $dl = "#mac" }}{{ end }}{{ end -}}
+{{- /* The download button is the only way to /download/; the nav has no download item. */ -}}
 {{- $items := slice
-  (dict "n" "1" "label" "features" "href" "/#features" "sec" "-")
-  (dict "n" "2" "label" "workflows" "href" "/workflows/" "sec" "workflows")
-  (dict "n" "3" "label" "architecture" "href" "/architecture/" "sec" "architecture")
-  (dict "n" "4" "label" "docs" "href" "/docs/" "sec" "docs")
-  (dict "n" "5" "label" "download" "href" "/download/" "sec" "download") -}}
+  (dict "n" "1" "label" "features" "href" "/features/" "sec" "features")
+  (dict "n" "2" "label" "examples" "href" "/examples/" "sec" "examples")
+  (dict "n" "3" "label" "mac app" "href" "/mac/" "sec" "mac")
+  (dict "n" "4" "label" "architecture" "href" "/architecture/" "sec" "architecture")
+  (dict "n" "5" "label" "compare" "href" "/compare/" "sec" "compare")
+  (dict "n" "6" "label" "docs" "href" "/docs/" "sec" "docs") -}}
 <header class="wrap nav">
 <a href="/" aria-label="sulky, home" class="logo-link"{{ if and .IsHome (not $is404) }} aria-current="page"{{ end }}>
 <img src="/img/wordmark-on-paper.svg" alt="" width="93" height="22" style="display: block;">

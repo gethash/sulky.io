@@ -1,4 +1,5 @@
 {{ define "main" }}
+<div data-pagefind-body>
 
 <section class="wrap sect hero" style="--pt: 72px; --pb: 56px; --gap: 32px; display: flex; flex-direction: column;">
 <h1 class="disp h1" style="max-width: 980px;">how sulky works</h1>
@@ -29,11 +30,6 @@
 <section id="problem" class="wrap sec">
 <hr class="hr-strong">
 <h2 class="disp h2" style="max-width: 760px;"><span class="c-dim">1</span> an agent is a process in a tab</h2>
-<div class="col">
-<p class="prose">A coding agent is a process. You start it in a terminal, and it lives as long as that terminal does. Close the tab and the agent ends with it.</p>
-<p class="prose">One agent is easy to watch. Four are four tabs, and none of them tells you which one is waiting for you. You go and look.</p>
-<p class="prose">So sulky starts by taking the agent out of the tab. Everything below follows from that one move, and from the limits it runs into.</p>
-</div>
 <figure id="fig1" class="fig">
 <div class="term" role="img" aria-label="Four terminal tabs, each with a shell and an agent in it. Closing a tab ends the shell and the agent."><div class="pad" style="padding: 12px 16px;">
 <div class="ln">  <span class="c-dim">terminal tab 1</span>   claude      <span class="c-dim">a shell, and the agent in it</span></div>
@@ -46,29 +42,44 @@
 </div></div>
 <figcaption class="small c-dim"><span class="c-ink">fig. 1</span> · drawing. Four agents, four tabs.</figcaption>
 </figure>
+<ul class="short">
+<li><span class="n">1</span><span class="t">A coding agent is a process in a terminal tab. Close the tab and the agent ends with it.</span></li>
+<li><span class="n">2</span><span class="t">Four agents are four tabs, and none of them tells you which one is waiting for you.</span></li>
+<li><span class="n">3</span><span class="t">sulky starts by taking the agent out of the tab. Everything below follows from that move.</span></li>
+</ul>
+<details class="more">
+<summary>the details <span class="meta">3 paragraphs</span></summary>
+<div class="body">
+<div class="col">
+<p class="prose">A coding agent is a process. You start it in a terminal, and it lives as long as that terminal does. Close the tab and the agent ends with it.</p>
+<p class="prose">One agent is easy to watch. Four are four tabs, and none of them tells you which one is waiting for you. You go and look.</p>
+<p class="prose">So sulky starts by taking the agent out of the tab. Everything below follows from that one move, and from the limits it runs into.</p>
+</div>
+</div>
+</details>
 </section>
 
 {{- /* src: ARCHITECTURE.md § Processes (who starts shims: setsid), § The shim and the event log; docs/model.md "Sessions outlive the daemon"; evidence events.jsonl seq 1, 8, 9, 17, 20, 21, 24 */ -}}
 <section id="shim" class="wrap sec">
 <hr class="hr-strong">
 <h2 class="disp h2" style="max-width: 760px;"><span class="c-dim">2</span> one small process per session</h2>
+<figure id="fig2" class="fig">
+<div class="dgw" tabindex="0"><svg viewBox="0 0 1080 470" class="dg" role="img" aria-label="The process tree. launchd or systemd starts the sulky daemon. The terminal UI, the command line and the Mac app reach the daemon over the socket run/sulky.sock. The daemon starts one shim per session and one terminal shim per terminal; each session shim owns one agent process and writes events.jsonl. The shims and what they run keep going when the daemon stops."><title>The process tree</title><defs><marker id="ah-pt" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--ink)" stroke-width="1"/></marker><marker id="ahd-pt" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--dim)" stroke-width="1"/></marker><marker id="ahs-pt" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--signal)" stroke-width="1"/></marker></defs><rect x="0" y="24" width="230" height="64" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="14" y="48" class="s-ink sb" text-anchor="start" font-size="13">launchd</text><text x="78" y="48" class="s-dim" text-anchor="start" font-size="13">(macOS)</text><text x="14" y="70" class="s-ink sb" text-anchor="start" font-size="13">systemd user unit</text><text x="158" y="70" class="s-dim" text-anchor="start" font-size="13">(Linux)</text><line x1="230" y1="56" x2="340" y2="56" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-pt)"/><text x="285" y="46" class="s-dim" text-anchor="middle" font-size="13">starts it</text><rect x="340" y="28" width="240" height="56" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="356" y="50" class="s-ink sb" text-anchor="start" font-size="13">sulky daemon</text><text x="356" y="68" class="s-dim" text-anchor="start" font-size="13">config.toml · sulky.db</text><line x1="580" y1="56" x2="790" y2="56" stroke="var(--dim)" stroke-width="1"/><text x="684" y="46" class="s-ink" text-anchor="middle" font-size="13">run/sulky.sock</text><text x="684" y="76" class="s-dim" text-anchor="middle" font-size="13">JSON-RPC, mode 0600</text><line x1="790" y1="26" x2="790" y2="106" stroke="var(--dim)" stroke-width="1"/><line x1="790" y1="26" x2="820" y2="26" stroke="var(--dim)" stroke-width="1"/><rect x="820" y="10" width="150" height="32" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="836" y="30" class="s-ink" text-anchor="start" font-size="13">sulky ui</text><line x1="790" y1="66" x2="820" y2="66" stroke="var(--dim)" stroke-width="1"/><rect x="820" y="50" width="150" height="32" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="836" y="70" class="s-ink" text-anchor="start" font-size="13">sulky CLI</text><line x1="790" y1="106" x2="820" y2="106" stroke="var(--dim)" stroke-width="1"/><rect x="820" y="90" width="150" height="32" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="836" y="110" class="s-ink" text-anchor="start" font-size="13">sulky.app</text><line x1="460" y1="84" x2="460" y2="160" stroke="var(--ink)" stroke-width="1"/><text x="470" y="128" class="s-dim" text-anchor="start" font-size="13">starts with setsid:</text><text x="470" y="144" class="s-dim" text-anchor="start" font-size="13">its own process group and session</text><line x1="190" y1="160" x2="940" y2="160" stroke="var(--ink)" stroke-width="1"/><line x1="190" y1="160" x2="190" y2="188" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-pt)"/><line x1="440" y1="160" x2="440" y2="188" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-pt)"/><line x1="690" y1="160" x2="690" y2="188" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-pt)"/><line x1="940" y1="160" x2="940" y2="188" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-pt)"/><text x="450" y="134" class="s-dim" text-anchor="end" font-size="13">one socket per shim: run/s/&lt;id&gt;.sock</text><text x="450" y="152" class="s-dim" text-anchor="end" font-size="13">terminals: run/t/&lt;key&gt;.sock</text><rect x="85" y="188" width="210" height="52" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="99" y="210" class="s-ink sb" text-anchor="start" font-size="13">shim</text><text x="99" y="228" class="s-dim" text-anchor="start" font-size="13">sulky shim &lt;session&gt;</text><rect x="335" y="188" width="210" height="52" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="349" y="210" class="s-ink sb" text-anchor="start" font-size="13">shim</text><text x="349" y="228" class="s-dim" text-anchor="start" font-size="13">sulky shim &lt;session&gt;</text><rect x="585" y="188" width="210" height="52" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="599" y="210" class="s-ink sb" text-anchor="start" font-size="13">shim</text><text x="599" y="228" class="s-dim" text-anchor="start" font-size="13">sulky shim &lt;session&gt;</text><rect x="835" y="188" width="210" height="52" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="849" y="210" class="s-ink sb" text-anchor="start" font-size="13">terminal shim</text><text x="849" y="228" class="s-dim" text-anchor="start" font-size="13">sulky tshim &lt;spec&gt;</text><line x1="138" y1="240" x2="138" y2="308" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-pt)"/><line x1="242" y1="240" x2="242" y2="262" stroke="var(--dim)" stroke-width="1"/><rect x="194" y="262" width="114" height="28" fill="none" stroke="var(--dim)" stroke-width="1"/><text x="202" y="280" class="s-dim" text-anchor="start" font-size="13">events.jsonl</text><line x1="388" y1="240" x2="388" y2="308" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-pt)"/><line x1="492" y1="240" x2="492" y2="262" stroke="var(--dim)" stroke-width="1"/><rect x="444" y="262" width="114" height="28" fill="none" stroke="var(--dim)" stroke-width="1"/><text x="452" y="280" class="s-dim" text-anchor="start" font-size="13">events.jsonl</text><line x1="638" y1="240" x2="638" y2="308" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-pt)"/><line x1="742" y1="240" x2="742" y2="262" stroke="var(--dim)" stroke-width="1"/><rect x="694" y="262" width="114" height="28" fill="none" stroke="var(--dim)" stroke-width="1"/><text x="702" y="280" class="s-dim" text-anchor="start" font-size="13">events.jsonl</text><text x="132" y="276" class="s-dim" text-anchor="end" font-size="13">ACP over stdio</text><line x1="888" y1="240" x2="888" y2="308" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-pt)"/><text x="894" y="276" class="s-dim" text-anchor="start" font-size="13">PTY</text><rect x="85" y="308" width="210" height="60" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="99" y="330" class="s-ink sb" text-anchor="start" font-size="13">Claude Code</text><circle cx="103" cy="350" r="4" fill="var(--signal)" stroke="var(--signal)" stroke-width="1"/><text x="114" y="354" class="s-sig" text-anchor="start" font-size="13">needs_approval</text><rect x="335" y="308" width="210" height="60" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="349" y="330" class="s-ink sb" text-anchor="start" font-size="13">Codex</text><circle cx="353" cy="350" r="4" fill="var(--green)" stroke="var(--green)" stroke-width="1"/><text x="364" y="354" class="s-ink" text-anchor="start" font-size="13">running</text><rect x="585" y="308" width="210" height="60" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="599" y="330" class="s-ink sb" text-anchor="start" font-size="13">OpenCode</text><circle cx="603" cy="350" r="4" fill="var(--cyan)" stroke="var(--cyan)" stroke-width="1"/><text x="614" y="354" class="s-ink" text-anchor="start" font-size="13">awaiting_input</text><rect x="835" y="308" width="210" height="60" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="849" y="330" class="s-ink sb" text-anchor="start" font-size="13">shell, setup, run</text><text x="849" y="350" class="s-dim" text-anchor="start" font-size="13">a dev server, a test run</text><line x1="85" y1="392" x2="1045" y2="392" stroke="var(--dim)" stroke-width="1"/><line x1="85" y1="386" x2="85" y2="392" stroke="var(--dim)" stroke-width="1"/><line x1="1045" y1="386" x2="1045" y2="392" stroke="var(--dim)" stroke-width="1"/><text x="565" y="412" class="s-dim" text-anchor="middle" font-size="13">these keep running while the daemon restarts, is upgraded or crashes; the next daemon attaches to them again</text><circle cx="14" cy="446" r="4" fill="var(--signal)" stroke="var(--signal)" stroke-width="1"/><text x="26" y="450" class="s-ink" text-anchor="start" font-size="13">waits for you</text><circle cx="150" cy="446" r="4" fill="var(--green)" stroke="var(--green)" stroke-width="1"/><text x="162" y="450" class="s-ink" text-anchor="start" font-size="13">running</text><circle cx="244" cy="446" r="4" fill="var(--cyan)" stroke="var(--cyan)" stroke-width="1"/><text x="256" y="450" class="s-ink" text-anchor="start" font-size="13">waiting for your next prompt</text><text x="1066" y="450" class="s-dim" text-anchor="end" font-size="13">boxes are processes; lines say who starts or talks to whom</text></svg></div>
+<figcaption class="small c-dim"><span class="c-ink">fig. 2</span> · drawing. The process tree. The daemon starts a shim per session and a terminal shim per terminal; each session shim owns one agent and writes its log. Every interface reaches the daemon over the same socket. The states in the boxes are examples.</figcaption>
+</figure>
+<ul class="short">
+<li><span class="n">1</span><span class="t">A session is one <span class="code">sulky shim &lt;session&gt;</span> process. It starts the agent and owns its standard input and output.</span></li>
+<li><span class="n">2</span><span class="t">It writes every message, both directions, to <span class="code">events.jsonl</span> in order, and decides nothing.</span></li>
+<li><span class="n">3</span><span class="t">The daemon starts it with <span class="code">setsid</span>. Stop, update or lose the daemon: shims and agents keep running.</span></li>
+</ul>
+<details class="more">
+<summary>the details <span class="meta">6 paragraphs · fig. 3</span></summary>
+<div class="body">
 <div class="col">
 <p class="prose">Each session runs in a shim: a small process, <span class="code">sulky shim &lt;session&gt;</span>, that starts the agent and owns its standard input and output. The daemon starts it with <span class="code">setsid</span>, so it leaves the daemon's process group and gets none of the daemon's signals. Terminals and dev servers run the same way, in terminal shims that own the PTY.</p>
 <p class="prose">A shim does two things. It passes every message between the daemon and the agent, and it appends each one to <span class="code">events.jsonl</span>, in the order it saw them. What the daemon sends is logged before it reaches the agent, so the log is one ordered stream of both directions.</p>
 <p class="prose">It is small on purpose. It moves and records frames. The one thing it works out from them is the turn number, for git hooks. It makes no decisions.</p>
 </div>
-<figure id="fig2" class="fig">
-<div class="term" role="img" aria-label="The daemon connects over a socket to a shim; the shim connects over stdio to the agent and writes events.jsonl."><div class="pad" style="padding: 12px 16px;">
-<div class="ln"><span class="c-dim">               run/s/&lt;id&gt;.sock             ACP over stdio</span></div>
-<div class="ln">  ┌──────────┐                 ┌──────────┐              ┌──────────┐</div>
-<div class="ln">  │  daemon  │─────────────────│   shim   │──────────────│  agent   │</div>
-<div class="ln">  └──────────┘                 └─────┬────┘              └──────────┘</div>
-<div class="ln"><span class="c-dim">                                     │</span></div>
-<div class="ln"><span class="c-dim">                                     └─</span> sessions/&lt;id&gt;/events.jsonl</div>
-<div class="ln"><span class="c-dim">                                        every frame, both directions, in order</span></div>
-</div></div>
-<figcaption class="small c-dim"><span class="c-ink">fig. 2</span> · drawing. The shim sits between the daemon and one agent. It owns the agent's standard input and output and appends everything that passes to the log.</figcaption>
-</figure>
 <div class="col">
 <p class="prose">The agents speak the Agent Client Protocol (ACP): JSON-RPC over standard input and output. A line of the log is an envelope with a sequence number <span class="code">seq</span>, a time <span class="code">ts</span>, a direction <span class="code">dir</span> and the <span class="code">frame</span>. <span class="code">out</span> is what the daemon sent, <span class="code">in</span> is what the agent said, and <span class="code">sys</span> is the shim's own note, such as <span class="code">started</span>. The file is private to your user (mode 0600).</p>
 </div>
@@ -91,16 +102,30 @@
 <p class="prose">Fig. 3 is the whole story of one approval: the prompt goes out (seq 17), the agent asks (seq 20, in the signal colour because it waits for you), the answer goes out (seq 21), the turn ends (seq 24).</p>
 <p class="prose c-dim">The limit: a log is complete, and it is a file. Nobody wants to read it to learn that an agent is waiting. Something has to read it for you.</p>
 </div>
+</div>
+</details>
 </section>
 
 {{- /* src: ARCHITECTURE.md § State: the fold (states, overlays, rollup and inbox order), § SQLite and config.toml (held prompts, held starts, derived index), § Workspaces and git (turn snapshots "not part of the fold"); docs/model.md "State is a fold of the log"; docs/guide/sessions.md § Session states and the inbox; evidence: fold run on events.jsonl */ -}}
 <section id="fold" class="wrap sec">
 <hr class="hr-strong">
 <h2 class="disp h2" style="max-width: 760px;"><span class="c-dim">3</span> state is a fold of the log</h2>
-<div class="col">
-<p class="prose">What a session is doing (running, waiting for an approval, rate limited) is not stored as a fact. It is computed from the log by a pure function, <span class="code">attention.Fold</span>: the same log always gives the same state. Live updates and recovery run the same code. Fig. 4 runs it over the file of fig. 3.</p>
-</div>
 <figure id="fig4" class="fig">
+<div class="dgw" tabindex="0"><svg viewBox="0 0 1080 460" class="dg" role="img" aria-label="The session states. The log events.jsonl, folded from seq 1 by attention.Fold, gives the state. A session starts in starting and moves to awaiting_input when session/new answers. A session/prompt makes it running; the prompt returning makes it awaiting_input again. While running, a session/request_permission makes it needs_approval, and the answer makes it running again. A prompt that fails ends in rate_limited when it is a limit and in error otherwise. A harness_exit ends in stopped when sulky asked the harness to end and in error when not. The states stalled and handed off are overlays from the clock and from you, not part of the fold."><title>How the fold turns a log into a session state</title><defs><marker id="ah-st" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--ink)" stroke-width="1"/></marker><marker id="ahd-st" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--dim)" stroke-width="1"/></marker><marker id="ahs-st" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--signal)" stroke-width="1"/></marker></defs><rect x="0" y="10" width="200" height="56" fill="none" stroke="var(--dim)" stroke-width="1"/><text x="14" y="33" class="s-dim sb" text-anchor="start" font-size="13">events.jsonl</text><text x="14" y="53" class="s-dim" text-anchor="start" font-size="12">every frame, in order</text><line x1="200" y1="38" x2="330" y2="38" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-st)"/><text x="265" y="28" class="s-dim" text-anchor="middle" font-size="12">from seq 1</text><rect x="330" y="10" width="250" height="56" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="346" y="33" class="s-ink sb" text-anchor="start" font-size="13">attention.Fold</text><text x="346" y="53" class="s-dim" text-anchor="start" font-size="12">a pure function</text><line x1="580" y1="38" x2="700" y2="38" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-st)"/><rect x="700" y="10" width="300" height="56" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="716" y="33" class="s-ink sb" text-anchor="start" font-size="13">state</text><text x="716" y="53" class="s-dim" text-anchor="start" font-size="12">status and since when, open approvals</text><text x="1080" y="28" class="s-dim" text-anchor="start" font-size="13"></text><g transform="translate(0,-40)"><rect x="0" y="170" width="140" height="40" fill="none" stroke="var(--ink)" stroke-width="1"/><circle cx="16" cy="190" r="4" fill="var(--dim)" stroke="var(--dim)" stroke-width="1"/><text x="30" y="195" class="s-ink" text-anchor="start" font-size="13">starting</text><rect x="270" y="170" width="170" height="40" fill="none" stroke="var(--ink)" stroke-width="1"/><circle cx="286" cy="190" r="4" fill="var(--cyan)" stroke="var(--cyan)" stroke-width="1"/><text x="300" y="195" class="s-ink" text-anchor="start" font-size="13">awaiting_input</text><rect x="580" y="170" width="150" height="40" fill="none" stroke="var(--ink)" stroke-width="1"/><circle cx="596" cy="190" r="4" fill="var(--green)" stroke="var(--green)" stroke-width="1"/><text x="610" y="195" class="s-ink" text-anchor="start" font-size="13">running</text><rect x="880" y="170" width="200" height="40" fill="none" stroke="var(--ink)" stroke-width="1"/><circle cx="896" cy="190" r="4" fill="var(--signal)" stroke="var(--signal)" stroke-width="1"/><text x="910" y="195" class="s-sig sb" text-anchor="start" font-size="13">needs_approval</text><rect x="880" y="270" width="200" height="40" fill="none" stroke="var(--ink)" stroke-width="1"/><circle cx="896" cy="290" r="4" fill="var(--yellow)" stroke="var(--yellow)" stroke-width="1"/><text x="910" y="295" class="s-ink" text-anchor="start" font-size="13">rate_limited</text><rect x="880" y="330" width="200" height="40" fill="none" stroke="var(--ink)" stroke-width="1"/><circle cx="896" cy="350" r="4" fill="var(--red)" stroke="var(--red)" stroke-width="1"/><text x="910" y="355" class="s-ink" text-anchor="start" font-size="13">error</text><rect x="880" y="410" width="200" height="40" fill="none" stroke="var(--ink)" stroke-width="1"/><circle cx="896" cy="430" r="4" fill="var(--dim)" stroke="var(--dim)" stroke-width="1"/><text x="910" y="435" class="s-ink" text-anchor="start" font-size="13">stopped</text><text x="0" y="150" class="s-dim" text-anchor="start" font-size="12">the states the fold sets</text><line x1="140" y1="190" x2="270" y2="190" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-st)"/><text x="205" y="172" class="s-dim" text-anchor="middle" font-size="12">session/new</text><text x="205" y="212" class="s-dim" text-anchor="middle" font-size="12">answers</text><line x1="440" y1="182" x2="580" y2="182" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-st)"/><text x="510" y="176" class="s-dim" text-anchor="middle" font-size="12">session/prompt</text><line x1="580" y1="198" x2="440" y2="198" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-st)"/><text x="510" y="218" class="s-dim" text-anchor="middle" font-size="12">prompt returns</text><line x1="730" y1="182" x2="880" y2="182" stroke="var(--signal)" stroke-width="1" marker-end="url(#ahs-st)"/><text x="805" y="176" class="s-sig" text-anchor="middle" font-size="12">request_permission</text><line x1="880" y1="198" x2="730" y2="198" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-st)"/><text x="805" y="218" class="s-dim" text-anchor="middle" font-size="12">answered</text><line x1="690" y1="210" x2="690" y2="350" stroke="var(--ink)" stroke-width="1"/><line x1="690" y1="290" x2="880" y2="290" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-st)"/><text x="700" y="282" class="s-dim" text-anchor="start" font-size="12">prompt fails: a limit</text><line x1="690" y1="350" x2="880" y2="350" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-st)"/><text x="700" y="342" class="s-dim" text-anchor="start" font-size="12">prompt fails: error</text><rect x="580" y="410" width="150" height="40" fill="none" stroke="var(--dim)" stroke-width="1"/><text x="594" y="435" class="s-dim" text-anchor="start" font-size="13">harness_exit</text><line x1="730" y1="430" x2="880" y2="430" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-st)"/><text x="740" y="446" class="s-dim" text-anchor="start" font-size="12">ended by sulky</text><line x1="800" y1="430" x2="800" y2="352" stroke="var(--ink)" stroke-width="1"/><text x="794" y="396" class="s-dim" text-anchor="end" font-size="12">unexpected</text><line x1="70" y1="300" x2="70" y2="210" stroke="var(--dim)" stroke-width="1" stroke-dasharray="3 4" marker-end="url(#ahd-st)"/><text x="70" y="322" class="s-dim" text-anchor="start" font-size="12">a reclaim: a new started record</text><text x="70" y="340" class="s-dim" text-anchor="start" font-size="12">begins a new epoch, at starting</text><rect x="0" y="385" width="540" height="65" fill="none" stroke="var(--dim)" stroke-width="1" stroke-dasharray="3 4"/><text x="14" y="406" class="s-dim" text-anchor="start" font-size="12">overlays on top of the fold: clock and intent are not in the log</text><circle cx="20" cy="426" r="4" fill="var(--yellow)" stroke="var(--yellow)" stroke-width="1"/><text x="32" y="430" class="s-ink" text-anchor="start" font-size="13">stalled</text><text x="120" y="430" class="s-dim" text-anchor="start" font-size="12">running, no message for stalled_after (default 10 min)</text><circle cx="20" cy="444" r="4" fill="var(--blue)" stroke="var(--blue)" stroke-width="1"/><text x="32" y="448" class="s-ink" text-anchor="start" font-size="13">external</text><text x="120" y="448" class="s-dim" text-anchor="start" font-size="12">handed off</text></g></svg></div>
+<figcaption class="small c-dim"><span class="c-ink">fig. 4</span> · drawing. Session states. The arrows are the frames of the log that move the fold from one state to the next. The two overlays come from the clock and from you, not from the log.</figcaption>
+</figure>
+<ul class="short">
+<li><span class="n">1</span><span class="t">What a session is doing is computed from its log by one pure function, <span class="code">attention.Fold</span>.</span></li>
+<li><span class="n">2</span><span class="t">A restart folds every log again from seq 1 and gets the same state.</span></li>
+<li><span class="n">3</span><span class="t">Stalled and handed off depend on the clock and on you, so they are overlays, not part of the fold.</span></li>
+</ul>
+<details class="more">
+<summary>the details <span class="meta">4 paragraphs · 3 points · fig. 5</span></summary>
+<div class="body">
+<div class="col">
+<p class="prose">What a session is doing (running, waiting for an approval, rate limited) is not stored as a fact. It is computed from the log by a pure function, <span class="code">attention.Fold</span>: the same log always gives the same state. Live updates and recovery run the same code. Fig. 5 runs it over the file of fig. 3.</p>
+</div>
+<figure id="fig5" class="fig">
 <div class="term"><div class="pad" style="padding: 12px 16px;">
 <div class="ln"><span class="c-dim">  seq  dir  frame                               state after</span></div>
 <div class="rule"></div>
@@ -115,7 +140,7 @@
 <div class="ln">   26  out  session/prompt                      <span class="c-green">running</span></div>
 <div class="ln">   29  in   result of the prompt: end_turn      <span class="c-cyan">awaiting_input</span></div>
 </div></div>
-<figcaption class="small c-dim"><span class="c-ink">fig. 4</span> · output. The state after each frame that changed it, from running sulky's own <span class="code">attention.Fold</span> over the whole file of fig. 3 on 2026-12-12; rows where nothing changed are left out. The frame column is plain words for what the file holds, and the states are the raw names the API uses.</figcaption>
+<figcaption class="small c-dim"><span class="c-ink">fig. 5</span> · output. The state after each frame that changed it, from running sulky's own <span class="code">attention.Fold</span> over the whole file of fig. 3 on 2026-12-12; rows where nothing changed are left out. The frame column is plain words for what the file holds, and the states are the raw names the API uses.</figcaption>
 </figure>
 <div class="col">
 <p class="prose">Three things follow.</p>
@@ -128,19 +153,15 @@
 <p class="prose">The log is the source of truth for what a session did. The database beside it, SQLite, is an index and a cache; the search index is rebuilt from the logs if you delete its rows. Two things have no log to rebuild them from, so they are stored: prompts you held back to send later, and a workspace's first prompt, held while its setup runs. The turn snapshots of section 7 and the files a shell command wrote, which sulky finds by comparing the folder before and after, describe your working tree, not the conversation, so they are not in the log either.</p>
 <p class="prose c-dim">The limit: something has to attach to every shim, read every log, keep your configuration and talk to git. That is the daemon.</p>
 </div>
+</div>
+</details>
 </section>
 
 {{- /* src: ARCHITECTURE.md § Processes (daemon start, who starts the daemon), § SQLite and config.toml, § Recovery, handoff, reclaim, § Concurrency and backpressure, § The shim and the event log (Versions, request ids); docs/model.md "Shims outlive daemon versions", "The daemon never waits on an agent", "config.toml is the source of truth"; internal/daemon/daemon.go (Run); tests TestProtocolPinned, TestUpdateUnderRunningSession; evidence daemon-restart.log, events.jsonl seq 25-29 */ -}}
 <section id="daemon" class="wrap sec">
 <hr class="hr-strong">
 <h2 class="disp h2" style="max-width: 760px;"><span class="c-dim">4</span> the daemon restarts, the agents don't</h2>
-<div class="col">
-<p class="prose"><span class="code">sulky daemon</span> is the one long-lived process. It owns the configuration, the database, the workspaces and the API socket, and it reaches agents only through shims. On a Mac, launchd starts it: through the agent <span class="code">sulky install</span> writes, or through the one inside the app. On Linux it is a systemd user unit.</p>
-<p class="prose">Two files, two jobs. <span class="code">config.toml</span> is the source of truth for projects and harnesses. Every write sulky makes to it is a text edit, so your comments survive; the result is checked as a whole before it is saved, and an invalid file is rejected while the previous configuration stays in force. <span class="code">sulky.db</span> is SQLite without cgo, an index and a cache.</p>
-<p class="prose">The daemon never waits on an agent. It answers agents' requests asynchronously. It writes to a shim through a queue and never while holding a lock the other direction needs; a write that fails or times out closes the connection instead of leaving half a line, and the session reattaches. A client that falls behind loses events and then gets one <span class="code">resync</span>, the cue to fetch a fresh snapshot. Every git call has a timeout and a process group of its own, so a hanging hook or credential helper can be killed with its children.</p>
-<p class="prose">When a daemon starts, it does this:</p>
-</div>
-<figure id="fig5" class="fig">
+<figure id="fig6" class="fig">
 <div class="term" role="img" aria-label="A trail of the daemon&#x27;s start: open the store, read the config, listen on the socket, reattach each shim and fold its log, start the loops."><div class="pad" style="padding: 12px 16px;">
 <div class="ln"><span class="c-dim"> ┌</span> lock the home (one daemon per home), open <span class="c-ink">sulky.db</span></div>
 <div class="ln"><span class="c-dim"> ├</span> read <span class="c-ink">config.toml</span> and check it as a whole</div>
@@ -153,12 +174,26 @@
 <div class="ln"><span class="c-dim"> │   └</span> no shim socket, or no answer: fold the log, mark the session ended (stopped, or error)</div>
 <div class="ln"><span class="c-dim"> └</span> start the notifier, the git check, the search index, the pull request poll</div>
 </div></div>
-<figcaption class="small c-dim"><span class="c-ink">fig. 5</span> · drawing. What a daemon does at start, from the code (<span class="code">daemon.Run</span>, <span class="code">Supervisor.Recover</span>).</figcaption>
+<figcaption class="small c-dim"><span class="c-ink">fig. 6</span> · drawing. What a daemon does at start, from the code (<span class="code">daemon.Run</span>, <span class="code">Supervisor.Recover</span>).</figcaption>
 </figure>
+<ul class="short">
+<li><span class="n">1</span><span class="t">The daemon is the one long-lived process. It owns <span class="code">config.toml</span>, the database and the socket, and reaches agents only through shims.</span></li>
+<li><span class="n">2</span><span class="t">It never waits on an agent, and every git call has a timeout.</span></li>
+<li><span class="n">3</span><span class="t">A new daemon reattaches to every shim, replays its log and folds it again. The agent does not notice the restart.</span></li>
+</ul>
+<details class="more">
+<summary>the details <span class="meta">8 paragraphs · 3 points · fig. 7</span></summary>
+<div class="body">
 <div class="col">
-<p class="prose">The newest connection to a shim wins, so a new daemon takes over from a dead one without any handshake. Kill the daemon, update it, let it crash: the shims were started apart from it and do not notice. Fig. 6 shows one.</p>
+<p class="prose"><span class="code">sulky daemon</span> is the one long-lived process. It owns the configuration, the database, the workspaces and the API socket, and it reaches agents only through shims. On a Mac, launchd starts it: through the agent <span class="code">sulky install</span> writes, or through the one inside the app. On Linux it is a systemd user unit.</p>
+<p class="prose">Two files, two jobs. <span class="code">config.toml</span> is the source of truth for projects and harnesses. Every write sulky makes to it is a text edit, so your comments survive; the result is checked as a whole before it is saved, and an invalid file is rejected while the previous configuration stays in force. <span class="code">sulky.db</span> is SQLite without cgo, an index and a cache.</p>
+<p class="prose">The daemon never waits on an agent. It answers agents' requests asynchronously. It writes to a shim through a queue and never while holding a lock the other direction needs; a write that fails or times out closes the connection instead of leaving half a line, and the session reattaches. A client that falls behind loses events and then gets one <span class="code">resync</span>, the cue to fetch a fresh snapshot. Every git call has a timeout and a process group of its own, so a hanging hook or credential helper can be killed with its children.</p>
+<p class="prose">What a daemon does when it starts is in fig. 6.</p>
 </div>
-<figure id="fig6" class="fig">
+<div class="col">
+<p class="prose">The newest connection to a shim wins, so a new daemon takes over from a dead one without any handshake. Kill the daemon, update it, let it crash: the shims were started apart from it and do not notice. Fig. 7 shows one.</p>
+</div>
+<figure id="fig7" class="fig">
 <div class="term"><div class="pad" style="padding: 12px 16px;">
 <div class="ln"><span class="c-dim">daemon-restart.log</span></div>
 <div class="ln">time=2026-12-12T14:26:25.501+01:00 level=INFO msg="<span class="c-green">recovered session</span>" session=62d2it7ea4h6 workspace=shop/round-vat</div>
@@ -171,7 +206,7 @@
 <div class="ln jl">{"seq":28,<wbr><span class="c-dim">"ts":1797081996473,<wbr></span>"dir":"in",<wbr>"frame":{"jsonrpc":"2.0",<wbr>"method":"session/update",<wbr>"params":{"sessionId":"fake-1797081946064033000",<wbr>"update":{"content":{"text":"echo: still there",<wbr>"type":"text"},<wbr>"sessionUpdate":"agent_message_chunk"}}}}</div>
 <div class="ln jl">{"seq":29,<wbr><span class="c-dim">"ts":1797081996473,<wbr></span>"dir":"in",<wbr>"frame":{"id":"pfaovq.sach-1",<wbr>"jsonrpc":"2.0",<wbr>"result":{"stopReason":"end_turn",<wbr>"usage":{…}}}}</div>
 </div></div>
-<figcaption class="small c-dim"><span class="c-ink">fig. 6</span> · output. Abridged, from a run against sulky's test agent, a scripted fake agent and not a model, on 2026-12-12 in a throwaway home. The daemon was killed after seq 25 and started again; the kill itself is in neither file. In the log, the home is shortened to <span class="code">~/.sulky</span>.</figcaption>
+<figcaption class="small c-dim"><span class="c-ink">fig. 7</span> · output. Abridged, from a run against sulky's test agent, a scripted fake agent and not a model, on 2026-12-12 in a throwaway home. The daemon was killed after seq 25 and started again; the kill itself is in neither file. In the log, the home is shortened to <span class="code">~/.sulky</span>.</figcaption>
 </figure>
 <div class="col">
 <ul class="know prose">
@@ -183,40 +218,24 @@
 <p class="prose">While no daemon runs, nothing answers the agent's requests. The shim keeps the log, and the agent waits. The new daemon sends any approval that arrived meanwhile through your policies again.</p>
 <p class="prose c-dim">The limit: the daemon is now the one thing every interface needs. It should be the only way to it.</p>
 </div>
+</div>
+</details>
 </section>
 
 {{- /* src: ARCHITECTURE.md § The API (transport, peer check, live updates, "For other languages"), § Processes (what survives what); docs/model.md "One way in"; docs/guide/harnesses.md § Security and billing (Network); docs/guide/harnesses.md § Remote use; internal/daemon/api_test.go TestAPIContract */ -}}
 <section id="api" class="wrap sec">
 <hr class="hr-strong">
 <h2 class="disp h2" style="max-width: 760px;"><span class="c-dim">5</span> one way in</h2>
-<div class="col">
-<p class="prose">The terminal UI, the command line and the Mac app reach the daemon in one way: JSON-RPC 2.0, one JSON object per line, over the Unix socket <span class="code">~/.sulky/run/sulky.sock</span>. The socket is mode 0600 in a directory with mode 0700, and the server also refuses a connection from another user. sulky opens no TCP port. To use a daemon on another machine, you forward its socket over SSH.</p>
-<p class="prose">No client reads the database or touches the files. A client takes a snapshot (<span class="code">status</span>, which carries a revision), subscribes to topics and applies events in order; on a <span class="code">resync</span> it takes a fresh snapshot. So any client can be closed, opened or replaced without losing anything, and a new interface needs no access the others lack.</p>
-<p class="prose">The contract is the Go types in <span class="code">internal/api/types.go</span>. <span class="code">make api</span> generates <span class="code">api/schema.json</span> from them, a JSON Schema for every method and event, and the Swift types the Mac app uses. <span class="code">TestAPIContract</span> fails when a method has no handler, or the other way round.</p>
-</div>
-<figure id="fig7" class="fig">
-<div class="term" role="img" aria-label="The terminal UI, the command line and the Mac app connect to the daemon over one Unix socket. The daemon connects to one shim per session and one terminal shim per terminal."><div class="pad" style="padding: 12px 16px;">
-<div class="ln">      sulky ui            sulky CLI           sulky.app</div>
-<div class="ln"><span class="c-dim">          └───────────────────┼───────────────────┘</span></div>
-<div class="ln"><span class="c-dim">                              │   JSON-RPC 2.0, one object per line</span></div>
-<div class="ln"><span class="c-dim">                              │   ~/.sulky/run/sulky.sock, mode 0600</span></div>
-<div class="ln"><span class="c-dim">                       ┌──────┴───────┐</span></div>
-<div class="ln"><span class="c-dim">                       │</span>    <span class="b">daemon</span>    <span class="c-dim">│</span>  <span class="c-dim">sulky.db · config.toml</span></div>
-<div class="ln"><span class="c-dim">                       └──────┬───────┘</span></div>
-<div class="ln"><span class="c-dim">          ┌───────────────────┴───────────────────┐</span></div>
-<div class="ln">        shim                shim                tshim<span class="c-dim">     one socket per shim: run/s/&lt;id&gt;.sock, terminals run/t/</span></div>
-<div class="ln"><span class="c-dim">          │                   │                   │</span></div>
-<div class="ln">        agent               agent         shell, run, setup<span class="c-dim">     ACP over stdio</span></div>
-<div class="ln"><span class="c-dim">    events.jsonl        events.jsonl</span></div>
-</div></div>
-<figcaption class="small c-dim"><span class="c-ink">fig. 7</span> · drawing. Every interface reaches the daemon by the same socket.</figcaption>
+<figure id="fig8" class="fig">
+<div class="dgw" tabindex="0"><svg viewBox="0 0 1080 300" class="dg" role="img" aria-label="One way in. The terminal UI, the command line and the Mac app connect to the daemon over the Unix socket run/sulky.sock with JSON-RPC, one object per line. The daemon reaches the agents only through shims. A client takes a snapshot with status, subscribes to topics, applies the events in order, and on resync takes a fresh snapshot."><title>One API for every client</title><defs><marker id="ah-api" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--ink)" stroke-width="1"/></marker><marker id="ahd-api" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--dim)" stroke-width="1"/></marker><marker id="ahs-api" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--signal)" stroke-width="1"/></marker></defs><rect x="0" y="10" width="150" height="34" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="14" y="32" class="s-ink" text-anchor="start" font-size="13">sulky ui</text><line x1="150" y1="27" x2="190" y2="27" stroke="var(--dim)" stroke-width="1"/><rect x="0" y="56" width="150" height="34" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="14" y="78" class="s-ink" text-anchor="start" font-size="13">sulky CLI</text><line x1="150" y1="73" x2="190" y2="73" stroke="var(--dim)" stroke-width="1"/><rect x="0" y="102" width="150" height="34" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="14" y="124" class="s-ink" text-anchor="start" font-size="13">sulky.app</text><line x1="150" y1="119" x2="190" y2="119" stroke="var(--dim)" stroke-width="1"/><line x1="190" y1="27" x2="190" y2="119" stroke="var(--dim)" stroke-width="1"/><line x1="190" y1="73" x2="330" y2="73" stroke="var(--dim)" stroke-width="1"/><text x="260" y="62" class="s-ink" text-anchor="middle" font-size="12">run/sulky.sock</text><text x="260" y="92" class="s-dim" text-anchor="middle" font-size="12">mode 0600</text><rect x="330" y="45" width="240" height="56" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="346" y="68" class="s-ink sb" text-anchor="start" font-size="13">sulky daemon</text><text x="346" y="86" class="s-dim" text-anchor="start" font-size="12">config.toml · sulky.db</text><line x1="570" y1="73" x2="720" y2="73" stroke="var(--dim)" stroke-width="1" marker-end="url(#ahd-api)"/><text x="645" y="62" class="s-dim" text-anchor="middle" font-size="12">run/s/&lt;id&gt;.sock</text><rect x="720" y="45" width="230" height="56" fill="none" stroke="var(--dim)" stroke-width="1"/><text x="736" y="68" class="s-dim sb" text-anchor="start" font-size="13">shims</text><text x="736" y="86" class="s-dim" text-anchor="start" font-size="12">the only way to an agent</text><text x="0" y="166" class="s-dim" text-anchor="start" font-size="12">what every client does</text><rect x="0" y="180" width="252" height="64" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="14" y="203" class="s-ink sb" text-anchor="start" font-size="13">status</text><text x="14" y="222" class="s-dim" text-anchor="start" font-size="12">a snapshot, with its revision</text><rect x="276" y="180" width="252" height="64" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="290" y="203" class="s-ink sb" text-anchor="start" font-size="13">subscribe</text><text x="290" y="222" class="s-dim" text-anchor="start" font-size="12">topics: all · project:&lt;id&gt;</text><text x="290" y="238" class="s-dim" text-anchor="start" font-size="12">session:&lt;id&gt; · notify</text><rect x="552" y="180" width="252" height="64" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="566" y="203" class="s-ink sb" text-anchor="start" font-size="13">apply events</text><text x="566" y="222" class="s-dim" text-anchor="start" font-size="12">as they arrive, in order</text><rect x="828" y="180" width="252" height="64" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="842" y="203" class="s-ink sb" text-anchor="start" font-size="13">resync</text><text x="842" y="222" class="s-dim" text-anchor="start" font-size="12">the cue for a fresh snapshot</text><line x1="252" y1="212" x2="276" y2="212" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-api)"/><line x1="528" y1="212" x2="552" y2="212" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-api)"/><line x1="804" y1="212" x2="828" y2="212" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-api)"/><path d="M954 244 V272 H126 V246" fill="none" stroke="var(--dim)" stroke-width="1" stroke-dasharray="3 4" marker-end="url(#ahd-api)"/><text x="540" y="266" class="s-dim" text-anchor="middle" font-size="12">on resync, the client starts again at the snapshot</text></svg></div>
+<figcaption class="small c-dim"><span class="c-ink">fig. 8</span> · drawing. One way in. Every interface uses the same socket and the same calls; none reads your files or the database.</figcaption>
 </figure>
 <div style="overflow-x: auto;">
 <table class="tbl" style="min-width: 760px;">
 <caption>table 1 · what each part sees. From the architecture notes and the security guide.</caption>
 <thead><tr><th scope="col" style="width: 16%;">part</th><th scope="col" style="width: 42%;">sees</th><th scope="col" style="width: 42%;">does not</th></tr></thead>
 <tbody>
-<tr><th scope="row" class="row">agent</th><td>Its working directory and whatever your user can reach, since there is no sandbox. An environment of sulky's choosing (fig. 11).</td><td>The daemon's own environment, or an API key your billing mode does not use.</td></tr>
+<tr><th scope="row" class="row">agent</th><td>Its working directory and whatever your user can reach, since there is no sandbox. An environment of sulky's choosing (fig. 12).</td><td>The daemon's own environment, or an API key your billing mode does not use.</td></tr>
 <tr><th scope="row" class="row">shim</th><td>Every frame between the daemon and one agent, both directions, in order.</td><td>Meaning. It works out the turn number and nothing else. It decides nothing.</td></tr>
 <tr><th scope="row" class="row">daemon</th><td>Every session's log, through its shim. The configuration, the database, the git state of your workspaces.</td><td>The agent beyond what it says in ACP frames and what git shows. It never waits for the agent, and it reaches it only through a shim.</td></tr>
 <tr><th scope="row" class="row">client</th><td>What the API returns, and the events it subscribed to.</td><td>Your files and the database. A client never opens either.</td></tr>
@@ -224,19 +243,30 @@
 </tbody>
 </table>
 </div>
+<ul class="short">
+<li><span class="n">1</span><span class="t">The terminal UI, the command line and the Mac app use one API: JSON-RPC over a Unix socket, mode 0600. sulky opens no TCP port.</span></li>
+<li><span class="n">2</span><span class="t">A client takes a snapshot, subscribes and applies events in order; on <span class="code">resync</span> it takes a fresh snapshot.</span></li>
+<li><span class="n">3</span><span class="t">No client reads the database or touches your files, so any client can be closed or replaced.</span></li>
+</ul>
+<details class="more">
+<summary>the details <span class="meta">4 paragraphs</span></summary>
+<div class="body">
+<div class="col">
+<p class="prose">The terminal UI, the command line and the Mac app reach the daemon in one way: JSON-RPC 2.0, one JSON object per line, over the Unix socket <span class="code">~/.sulky/run/sulky.sock</span>. The socket is mode 0600 in a directory with mode 0700, and the server also refuses a connection from another user. sulky opens no TCP port. To use a daemon on another machine, you forward its socket over SSH.</p>
+<p class="prose">No client reads the database or touches the files. A client takes a snapshot (<span class="code">status</span>, which carries a revision), subscribes to topics and applies events in order; on a <span class="code">resync</span> it takes a fresh snapshot. So any client can be closed, opened or replaced without losing anything, and a new interface needs no access the others lack.</p>
+<p class="prose">The contract is the Go types in <span class="code">internal/api/types.go</span>. <span class="code">make api</span> generates <span class="code">api/schema.json</span> from them, a JSON Schema for every method and event, and the Swift types the Mac app uses. <span class="code">TestAPIContract</span> fails when a method has no handler, or the other way round.</p>
+</div>
 <div class="col">
 <p class="prose c-dim">The limit: so far sulky knows how to run a process and keep its log. It does not yet know what any given agent is, or how to ask it for anything.</p>
 </div>
+</div>
+</details>
 </section>
 
 {{- /* src: ARCHITECTURE.md § Harnesses and ACP, § The life of a session (plan, approvals), § The shim and the event log; docs/guide/harnesses.md § Harnesses (table, billing, versions, overriding), docs/guide/sessions.md § Approvals and policies (options, chained commands, allow_compound), docs/guide/workspaces.md § Handing a session over; README.md "Not available through ACP"; docs/spikes/claude-code.md (AskUserQuestion); docs/model.md "Harness-neutral projects", "Nothing destructive without the person" */ -}}
 <section id="harnesses" class="wrap sec">
 <hr class="hr-strong">
 <h2 class="disp h2" style="max-width: 760px;"><span class="c-dim">6</span> four agents, one protocol, one table</h2>
-<div class="col">
-<p class="prose">sulky drives Claude Code, Codex, OpenCode and Antigravity CLI through ACP. It has its own small ACP client, not an SDK: the Go SDK that was available matched requests to responses only in memory, which does not fit a design where every frame is replayed from a log after a restart.</p>
-<p class="prose">What differs between the agents lives in one table: <span class="code">builtinHarness</span> in the code, overridden field by field by a <span class="code">[harness.&lt;name&gt;]</span> block in your <span class="code">config.toml</span>. The supervisor has no branch per harness. A block with a new name adds any ACP agent.</p>
-</div>
 <div style="overflow-x: auto;">
 <table class="tbl" style="min-width: 980px;">
 <caption>table 2 · four rows of that table, from the harnesses guide. <span class="code">{cwd}</span> and <span class="code">{id}</span> are filled in per session.</caption>
@@ -249,21 +279,25 @@
 </tbody>
 </table>
 </div>
+<figure id="fig9" class="fig">
+<div class="dgw" tabindex="0"><svg viewBox="0 0 1080 680" class="dg" role="img" aria-label="An approval from start to end. The agent sends session/request_permission to the shim, which logs it as seq 20 and passes it to the daemon. The daemon folds it into needs_approval and finds no rule, so it tells the inbox and sends a notification. You press a, the terminal UI calls approval.decide, the daemon picks the option by kind, records it and sends the response to the shim. The shim logs it as seq 21, echoes it to the daemon and passes it to the agent, which goes on."><title>One approval, from request to answer</title><defs><marker id="ah-sq" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--ink)" stroke-width="1"/></marker><marker id="ahd-sq" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--dim)" stroke-width="1"/></marker><marker id="ahs-sq" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--signal)" stroke-width="1"/></marker></defs><rect x="15" y="0" width="150" height="40" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="90" y="24" class="s-ink sb" text-anchor="middle" font-size="13">agent</text><line x1="90" y1="40" x2="90" y2="668" stroke="var(--border)" stroke-width="1"/><rect x="215" y="0" width="150" height="40" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="290" y="24" class="s-ink sb" text-anchor="middle" font-size="13">shim</text><line x1="290" y1="40" x2="290" y2="668" stroke="var(--border)" stroke-width="1"/><rect x="410" y="0" width="120" height="40" fill="none" stroke="var(--dim)" stroke-width="1"/><text x="470" y="24" class="s-dim" text-anchor="middle" font-size="13">events.jsonl</text><line x1="470" y1="40" x2="470" y2="668" stroke="var(--border)" stroke-width="1"/><rect x="615" y="0" width="150" height="40" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="690" y="24" class="s-ink sb" text-anchor="middle" font-size="13">daemon</text><line x1="690" y1="40" x2="690" y2="668" stroke="var(--border)" stroke-width="1"/><rect x="855" y="0" width="150" height="40" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="930" y="24" class="s-ink sb" text-anchor="middle" font-size="13">you</text><line x1="930" y1="40" x2="930" y2="668" stroke="var(--border)" stroke-width="1"/><text x="90" y="58" class="s-dim" text-anchor="middle" font-size="12">Claude Code, Codex, …</text><text x="930" y="58" class="s-dim" text-anchor="middle" font-size="12">TUI, app or CLI</text><line x1="90" y1="104" x2="290" y2="104" stroke="var(--signal)" stroke-width="1" marker-end="url(#ahs-sq)"/><text x="98" y="96" class="s-sig" text-anchor="start" font-size="13">session/request_permission</text><text x="98" y="124" class="s-dim" text-anchor="start" font-size="12">asks before running a command</text><rect x="466" y="100" width="8" height="8" fill="var(--ink)" stroke="var(--ink)" stroke-width="1"/><text x="484" y="104" class="s-ink" text-anchor="start" font-size="12">seq 20 · in</text><text x="484" y="119" class="s-dim" text-anchor="start" font-size="12">logged first</text><line x1="290" y1="162" x2="690" y2="162" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-sq)"/><text x="600" y="154" class="s-ink" text-anchor="middle" font-size="13">the same frame, as an envelope</text><rect x="704" y="186" width="222" height="84" fill="none" stroke="var(--ink)" stroke-width="1"/><circle cx="720" cy="205" r="4" fill="var(--signal)" stroke="var(--signal)" stroke-width="1"/><text x="732" y="209" class="s-sig sb" text-anchor="start" font-size="13">needs_approval</text><text x="716" y="228" class="s-dim" text-anchor="start" font-size="12">fold of the log</text><text x="716" y="246" class="s-ink" text-anchor="start" font-size="12">approval &lt;session&gt;:20</text><text x="716" y="262" class="s-ink" text-anchor="start" font-size="12">no rule matches: ask</text><line x1="690" y1="310" x2="930" y2="310" stroke="var(--signal)" stroke-width="1" marker-end="url(#ahs-sq)"/><text x="810" y="302" class="s-sig" text-anchor="middle" font-size="13">approval.opened</text><text x="810" y="327" class="s-dim" text-anchor="middle" font-size="12">inbox row · notification</text><circle cx="930" cy="340" r="4" fill="var(--signal)" stroke="var(--signal)" stroke-width="1"/><text x="942" y="344" class="s-sig sb" text-anchor="start" font-size="13">needs you</text><rect x="942" y="370" width="24" height="24" rx="5" fill="none" stroke="var(--dim)"/><line x1="946" y1="395" x2="962" y2="395" stroke="var(--dim)" stroke-width="3"/><text x="954" y="386" class="s-ink sb" text-anchor="middle" font-size="13">a</text><line x1="930" y1="392" x2="690" y2="392" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-sq)"/><text x="810" y="384" class="s-ink" text-anchor="middle" font-size="13">approval.decide</text><text x="810" y="409" class="s-dim" text-anchor="middle" font-size="12">decision allow_once</text><rect x="704" y="430" width="222" height="58" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="716" y="449" class="s-ink" text-anchor="start" font-size="12">picks the option by kind:</text><text x="716" y="465" class="s-ink" text-anchor="start" font-size="12">allow_once is id allow-once</text><text x="716" y="481" class="s-dim" text-anchor="start" font-size="12">recorded, then sent</text><line x1="690" y1="534" x2="290" y2="534" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-sq)"/><text x="390" y="526" class="s-ink" text-anchor="middle" font-size="13">response, id 0</text><text x="376" y="551" class="s-dim" text-anchor="middle" font-size="12">selected allow-once</text><rect x="466" y="546" width="8" height="8" fill="var(--ink)" stroke="var(--ink)" stroke-width="1"/><text x="484" y="563" class="s-ink" text-anchor="start" font-size="12">seq 21 · out</text><text x="484" y="578" class="s-dim" text-anchor="start" font-size="12">logged before it goes on</text><line x1="290" y1="606" x2="690" y2="606" stroke="var(--dim)" stroke-width="1" stroke-dasharray="3 4" marker-end="url(#ahd-sq)"/><text x="610" y="598" class="s-dim" text-anchor="middle" font-size="13">echo of seq 21</text><circle cx="704" cy="628" r="4" fill="var(--green)" stroke="var(--green)" stroke-width="1"/><text x="716" y="632" class="s-ink" text-anchor="start" font-size="13">running</text><text x="782" y="632" class="s-dim" text-anchor="start" font-size="12">approval.decided</text><line x1="290" y1="650" x2="90" y2="650" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah-sq)"/><text x="190" y="642" class="s-ink" text-anchor="middle" font-size="13">response over stdio</text><text x="98" y="670" class="s-dim" text-anchor="start" font-size="12">the tool runs, the turn goes on</text></svg></div>
+<figcaption class="small c-dim"><span class="c-ink">fig. 9</span> · drawing. One approval from request to answer, with the values of fig. 3 (a run against sulky's test agent). The signal colour marks the one stretch where the session waits for you.</figcaption>
+</figure>
+<ul class="short">
+<li><span class="n">1</span><span class="t">sulky drives Claude Code, Codex, OpenCode and Antigravity CLI through ACP. What differs between them is one table, <span class="code">builtinHarness</span>, which your <span class="code">[harness.&lt;name&gt;]</span> blocks override.</span></li>
+<li><span class="n">2</span><span class="t">An approval is answered by option kind, never by id. Your rules run in order and the first match wins; with no match, sulky asks you.</span></li>
+<li><span class="n">3</span><span class="t">What ACP can't carry needs the native CLI: hand the session off, reclaim it later.</span></li>
+</ul>
+<details class="more">
+<summary>the details <span class="meta">9 paragraphs · rules, handoff</span></summary>
+<div class="body">
+<div class="col">
+<p class="prose">sulky drives Claude Code, Codex, OpenCode and Antigravity CLI through ACP. It has its own small ACP client, not an SDK: the Go SDK that was available matched requests to responses only in memory, which does not fit a design where every frame is replayed from a log after a restart.</p>
+<p class="prose">What differs between the agents lives in one table: <span class="code">builtinHarness</span> in the code, overridden field by field by a <span class="code">[harness.&lt;name&gt;]</span> block in your <span class="code">config.toml</span>. The supervisor has no branch per harness. A block with a new name adds any ACP agent.</p>
+</div>
 <div class="col">
 <p class="prose"><strong>Approvals.</strong> When an agent needs permission, it sends one ACP request with a list of options. sulky picks an option by its <em>kind</em> (<span class="code">allow_once</span>, <span class="code">allow_always</span>, <span class="code">reject_once</span>, <span class="code">reject_always</span>), never by its id, because the ids differ per harness. In fig. 3 the test agent's ids are <span class="code">allow-once</span> and <span class="code">reject</span>; another agent names them otherwise. An approval is called <span class="code">&lt;session&gt;:&lt;seq&gt;</span>, the position of the request in the log, because an agent's own request ids start again at 0 with every process.</p>
 </div>
-<figure id="fig8" class="fig">
-<div class="term" role="img" aria-label="An approval request goes from the agent through the shim to the fold and the policies; the daemon answers with an option picked by kind."><div class="pad" style="padding: 12px 16px;">
-<div class="ln"><span class="c-dim"> ┌</span> <span class="c-ink">agent</span>    <span class="c-sig">session/request_permission</span>: options <span class="c-ink">allow_once</span> “Yes” (id allow-once), <span class="c-ink">reject_once</span> “No” (id reject)</div>
-<div class="ln"><span class="c-dim"> ├</span> <span class="c-ink">shim</span>     logs it as seq 20 and passes it on</div>
-<div class="ln"><span class="c-dim"> ├</span> <span class="c-ink">fold</span>     <span class="c-sig">needs_approval</span>. The approval is called <span class="c-ink">&lt;session&gt;:&lt;seq&gt;</span>, here <span class="c-ink">62d2it7ea4h6:20</span></div>
-<div class="ln"><span class="c-dim"> ├</span> <span class="c-ink">policy</span>   the project's rules, in order; the first match wins; no match means ask</div>
-<div class="ln"><span class="c-dim"> │   ├</span> allow or deny: the daemon answers at once</div>
-<div class="ln"><span class="c-dim"> │   └</span> ask: it goes to the inbox and the notifications; you answer with approve or deny</div>
-<div class="ln"><span class="c-dim"> └</span> <span class="c-ink">daemon</span>   picks the option by its kind, not its id, and writes the response (seq 21): <span class="c-ink">allow-once</span></div>
-</div></div>
-<figcaption class="small c-dim"><span class="c-ink">fig. 8</span> · drawing. One approval from request to answer, with the values of fig. 3.</figcaption>
-</figure>
 <div class="col">
 <p class="prose">Your rules are blocks in <span class="code">config.toml</span> that match the kind of tool, a command, a path or one MCP tool. They run in order and the first match wins. When an allow rule matches, sulky picks <span class="code">allow_once</span> whenever the agent offers it.</p>
 <p class="prose">An allow rule never allows a command that chains, backgrounds, substitutes or redirects: <span class="code">;</span> <span class="code">&amp;</span> <span class="code">&amp;&amp;</span> <span class="code">|</span> <span class="code">||</span> <span class="code">`</span> <span class="code">$(</span> <span class="code">&lt;</span> <span class="code">&gt;</span> or a line break. Such a command skips the rule, so a later deny rule still wins, and when nothing else matches, sulky asks you. A rule can opt in with <span class="code">allow_compound = true</span>.</p>
@@ -272,16 +306,15 @@
 <p class="prose">A handoff waits for the turn to end, stops the harness and prints the harness's own resume command from the table. It refuses while an approval is open: answer that first. From then on sulky sends the session nothing. Reclaim starts the harness again in the same workspace and loads the agent's session with ACP <span class="code">session/load</span>, so the conversation continues with its context. The new shim appends to the same <span class="code">events.jsonl</span>, and its <span class="code">started</span> record begins a new epoch of the same session. Only a workspace's newest session can be reclaimed.</p>
 <p class="prose c-dim">The limit: an agent that can be driven still needs somewhere to work, and two agents in one folder step on each other.</p>
 </div>
+</div>
+</details>
 </section>
 
 {{- /* src: ARCHITECTURE.md § Workspaces and git (kinds, ports, scripts, "git and repo code", turn snapshots), § Forge, commits, conflicts (commits, hooks); docs/guide/workspaces.md § Workspaces (what ws new does), § Rewinding a session; docs/guide/harnesses.md § Security and billing (Background reads); docs/model.md "One harness per workspace", "Money and secrets…" (background reads), "Commits carry the truth"; docs/reference/configuration.md (port_range, port_block, setup); internal/workspace/snapshot.go (SnapshotRef); tests TestBackgroundGitRunsNoRepoCode, TestBackgroundGitSkipsSubmodules */ -}}
 <section id="workspaces" class="wrap sec">
 <hr class="hr-strong">
 <h2 class="disp h2" style="max-width: 760px;"><span class="c-dim">7</span> a workspace per task, git as the witness</h2>
-<div class="col">
-<p class="prose">A task gets a workspace: a directory with one git worktree per repo, a branch <span class="code">sulky/&lt;name&gt;</span>, a block of ports and terminals of its own. By default two tasks never share files, and every dev server has a port of its own. A workspace can also work in the project folder itself (a direct workspace); then several can share it, and sulky tells you so.</p>
-</div>
-<figure id="fig9" class="fig">
+<figure id="fig10" class="fig">
 <div class="term" role="img" aria-label="A workspace directory with one git worktree per repo, a port block, copied files and a setup script."><div class="pad" style="padding: 12px 16px;">
 <div class="ln"><span class="c-ink">~/.sulky/worktrees/shop/round-vat/</span></div>
 <div class="ln"><span class="c-dim">├</span> site/    a git worktree of the repo ~/git/shop-site, on <span class="c-ink">sulky/round-vat</span>, from the repo's base</div>
@@ -291,19 +324,27 @@
 <div class="ln"><span class="c-dim">files   </span>  copy_files, such as .env, copied from the main checkout; never a change, never committed</div>
 <div class="ln"><span class="c-dim">setup   </span>  your setup script, in the workspace's terminal “setup”; if it fails, the workspace waits in the inbox</div>
 </div></div>
-<figcaption class="small c-dim"><span class="c-ink">fig. 9</span> · drawing. What <span class="code">sulky ws new</span> sets up for the workspace of fig. 3, drawn from the guide's example project and the defaults of the configuration reference.</figcaption>
+<figcaption class="small c-dim"><span class="c-ink">fig. 10</span> · drawing. What <span class="code">sulky ws new</span> sets up for the workspace of fig. 3, drawn from the guide's example project and the defaults of the configuration reference.</figcaption>
 </figure>
+<figure id="fig11" class="fig">
+<div class="dgw" tabindex="0"><svg viewBox="0 0 1080 250" class="dg" role="img" aria-label="Two lanes on a time axis. Lane one, refs/heads/sulky/&lt;name&gt;, holds your commits: the base, then A, B and C. Lane two, refs/sulky/snapshots/&lt;workspace id&gt;, holds one commit per snapshot of the working tree, s1 to s4, whose first parent is the merge-base. Your branch is never touched by a snapshot."><title>Your branch and the snapshot ref, side by side</title><defs><marker id="ah-ln" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--ink)" stroke-width="1"/></marker><marker id="ahd-ln" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--dim)" stroke-width="1"/></marker><marker id="ahs-ln" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--signal)" stroke-width="1"/></marker></defs><text x="0" y="32" class="s-ink sb" text-anchor="start" font-size="13">refs/heads/sulky/&lt;name&gt;</text><text x="0" y="52" class="s-dim" text-anchor="start" font-size="12">your commits</text><text x="0" y="132" class="s-ink sb" text-anchor="start" font-size="13">refs/sulky/snapshots/</text><text x="0" y="150" class="s-ink sb" text-anchor="start" font-size="13">&lt;workspace id&gt;</text><text x="0" y="170" class="s-dim" text-anchor="start" font-size="12">snapshots of the working tree</text><line x1="340" y1="40" x2="850" y2="40" stroke="var(--ink)" stroke-width="1"/><circle cx="340" cy="40" r="5" fill="var(--ink)" stroke="var(--ink)" stroke-width="1"/><text x="340" y="24" class="s-ink" text-anchor="middle" font-size="13">base</text><circle cx="490" cy="40" r="5" fill="var(--ink)" stroke="var(--ink)" stroke-width="1"/><text x="490" y="24" class="s-ink" text-anchor="middle" font-size="13">A</text><circle cx="640" cy="40" r="5" fill="var(--ink)" stroke="var(--ink)" stroke-width="1"/><text x="640" y="24" class="s-ink" text-anchor="middle" font-size="13">B</text><circle cx="790" cy="40" r="5" fill="var(--ink)" stroke="var(--ink)" stroke-width="1"/><text x="790" y="24" class="s-ink" text-anchor="middle" font-size="13">C</text><line x1="340" y1="140" x2="940" y2="140" stroke="var(--dim)" stroke-width="1"/><circle cx="340" cy="140" r="5" fill="var(--ground)" stroke="var(--dim)" stroke-width="1"/><text x="340" y="166" class="s-dim" text-anchor="middle" font-size="12">merge-base</text><circle cx="490" cy="140" r="5" fill="var(--dim)" stroke="var(--dim)" stroke-width="1"/><text x="490" y="124" class="s-dim" text-anchor="middle" font-size="13">s1</text><circle cx="640" cy="140" r="5" fill="var(--dim)" stroke="var(--dim)" stroke-width="1"/><text x="640" y="124" class="s-dim" text-anchor="middle" font-size="13">s2</text><circle cx="790" cy="140" r="5" fill="var(--dim)" stroke="var(--dim)" stroke-width="1"/><text x="790" y="124" class="s-dim" text-anchor="middle" font-size="13">s3</text><circle cx="940" cy="140" r="5" fill="var(--dim)" stroke="var(--dim)" stroke-width="1"/><text x="940" y="124" class="s-dim" text-anchor="middle" font-size="13">s4</text><line x1="340" y1="48" x2="340" y2="132" stroke="var(--dim)" stroke-width="1" stroke-dasharray="3 4"/><text x="350" y="92" class="s-dim" text-anchor="start" font-size="12">the first snapshot starts here</text><text x="490" y="190" class="s-dim" text-anchor="start" font-size="12">one commit per snapshot: before a prompt goes out and when a turn ends</text><text x="870" y="44" class="s-dim" text-anchor="start" font-size="12">never touched by a snapshot</text><line x1="340" y1="222" x2="1060" y2="222" stroke="var(--dim)" stroke-width="1" marker-end="url(#ahd-ln)"/><text x="1060" y="242" class="s-dim" text-anchor="end" font-size="12">time</text></svg></div>
+<figcaption class="small c-dim"><span class="c-ink">fig. 11</span> · drawing. Your branch and the snapshot ref, side by side. Snapshots live on a ref of their own, so your branch is not touched.</figcaption>
+</figure>
+<ul class="short">
+<li><span class="n">1</span><span class="t">A task gets a workspace: one git worktree per repo on a branch <span class="code">sulky/&lt;name&gt;</span>, a block of ports and terminals of its own.</span></li>
+<li><span class="n">2</span><span class="t">Before each prompt and at each turn's end, sulky records the working tree on <span class="code">refs/sulky/snapshots/&lt;workspace id&gt;</span>. Your branch stays as it is.</span></li>
+<li><span class="n">3</span><span class="t">sulky's background reads of your repositories run no code from them.</span></li>
+</ul>
+<details class="more">
+<summary>the details <span class="meta">8 paragraphs</span></summary>
+<div class="body">
+<div class="col">
+<p class="prose">A task gets a workspace: a directory with one git worktree per repo, a branch <span class="code">sulky/&lt;name&gt;</span>, a block of ports and terminals of its own. By default two tasks never share files, and every dev server has a port of its own. A workspace can also work in the project folder itself (a direct workspace); then several can share it, and sulky tells you so.</p>
+</div>
 <div class="col">
 <p class="prose">Start, reclaim, handoff and archive take the same lock per workspace, so two agents never end up in one worktree.</p>
 <p class="prose"><strong>Turn snapshots.</strong> What one turn changed cannot come from the agents' own reports: their diffs differ per harness, and a shell command's edits appear in none of them. So sulky asks git. Before a prompt goes out and when a turn ends, it records each repo's working tree as a commit (tracked and untracked files, without ignored ones), on a ref of its own, <span class="code">refs/sulky/snapshots/&lt;workspace id&gt;</span>. Your branch is not touched, and the ref keeps the objects from <span class="code">git gc</span>.</p>
 </div>
-<figure id="fig10" class="fig">
-<div class="term" role="img" aria-label="Your branch holds your commits; a separate snapshot ref holds one commit per snapshot of the working tree."><div class="pad" style="padding: 12px 16px;">
-<div class="ln"><span class="c-dim">refs/heads/</span><span class="c-ink">sulky/round-vat</span>             base ─── A ─── B ─── C                     <span class="c-dim">your commits</span></div>
-<div class="ln"><span class="c-dim">refs/sulky/snapshots/</span><span class="c-ink">&lt;workspace id&gt;</span>    merge-base ─── s1 ─── s2 ─── s3 ─── s4     <span class="c-dim">the whole working tree, before each prompt and at each turn's end</span></div>
-</div></div>
-<figcaption class="small c-dim"><span class="c-ink">fig. 10</span> · drawing. Snapshots live on a ref of their own, beside your branch.</figcaption>
-</figure>
 <div class="col">
 <p class="prose">A snapshot is made from a temporary copy of the index, so your real index is never touched, and it runs no hooks and signs nothing. From the chain sulky shows what a turn changed, and which turn wrote a line (a <span class="code">git blame</span> over the snapshots). A rewind to an earlier turn puts that turn's files back. It needs your confirmation, and the files it replaces stay in a new workspace named <span class="code">&lt;name&gt;-before-rewind</span>.</p>
 <p class="prose">A snapshot is a fact sulky saw, not part of the fold. A turn that ended while the daemon was down has no end snapshot, and its diff says so.</p>
@@ -311,18 +352,15 @@
 <p class="prose"><strong>Who helped.</strong> A commit through sulky gets one <span class="code">Assisted-by: &lt;agent&gt; &lt;model&gt;</span> line per agent that did work in the workspace, never <span class="code">Co-Authored-By</span>. Where the trailers are on, a commit an agent makes also names its session and turn, through git hooks that sulky gives the agent's process only. They also run your repository's own hooks, with the same arguments, and never fail a commit themselves. Pushes are never forced.</p>
 <p class="prose c-dim">The limit: the work has to leave the machine somewhere, and the agents have to be paid for.</p>
 </div>
+</div>
+</details>
 </section>
 
 {{- /* src: ARCHITECTURE.md § Forge, commits, conflicts (forges, tokens), § Harnesses and ACP (Environment, Keys); docs/guide/harnesses.md § Harnesses (Billing), § Security and billing; docs/guide/workspaces.md § pull requests (Forges, Tokens); docs/guide/linux.md; docs/model.md "Money and secrets stay visible and explicit"; evidence events.jsonl seq 4 ([redacted]) */ -}}
 <section id="money" class="wrap sec">
 <hr class="hr-strong">
 <h2 class="disp h2" style="max-width: 760px;"><span class="c-dim">8</span> forges, money and secrets</h2>
-<div class="col">
-<p class="prose"><strong>Pull requests.</strong> sulky speaks the REST APIs of GitHub, GitLab (merge requests) and Forgejo directly; it needs neither <span class="code">gh</span>, <span class="code">glab</span> nor <span class="code">tea</span>. The host of a repository's <span class="code">origin</span> picks the account. A forge token goes only to the API of its own forge and host. sulky reads it from the keychain first, then from the forge's environment variable in the daemon's environment, and for GitHub last from <span class="code">gh auth token</span>. An agent can propose a pull request, which waits in your inbox; you open it, unless the project says <span class="code">agent_prs = "open"</span>.</p>
-<p class="prose"><strong>Billing.</strong> Every session records and shows its harness, its version and how it is billed: subscription, API key or provider. A subscription session never gets <span class="code">ANTHROPIC_API_KEY</span> or <span class="code">ANTHROPIC_AUTH_TOKEN</span>, even if you configured them, because they would switch billing to the API without you noticing; sulky warns that they are set. Sessions on an API key show their cost.</p>
-<p class="prose"><strong>Secrets.</strong> API keys come only from the macOS keychain. The environment of an agent is a whitelist, not the daemon's, and so is that of your setup scripts and shells (fig. 11). In a subscription session, a value in a harness's <span class="code">env</span> that refers to a secret-looking variable (<span class="code">$ANTHROPIC_API_KEY</span>, <span class="code">$X_TOKEN</span>) expands to nothing, so a key cannot slip in under another name. The tokens in an MCP server's <span class="code">env</span> and <span class="code">headers</span> are written to the log as <span class="code">[redacted]</span> by shims of protocol 2 and later (the <span class="code">session/new</span> frame of the file behind fig. 3 shows it); an older shim logs them as given, in a file only your user can read.</p>
-</div>
-<figure id="fig11" class="fig">
+<figure id="fig12" class="fig">
 <div class="term" role="img" aria-label="The whitelisted environment, what is added, and what is removed for a subscription session."><div class="pad" style="padding: 12px 16px;">
 <div class="ln"><span class="c-ink">the environment of an agent</span></div>
 <div class="rule"></div>
@@ -331,14 +369,38 @@
 <div class="ln">  <span class="c-green">+ </span> the harness's ask setting, and the API key from the keychain when <span class="c-ink">auth = "api_key"</span></div>
 <div class="ln">  <span class="c-red">− </span> ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, <span class="c-dim">and the harness's key variable,</span> when <span class="c-ink">auth = "subscription"</span>, even if configured</div>
 </div></div>
-<figcaption class="small c-dim"><span class="c-ink">fig. 11</span> · drawing. What an agent's process gets in its environment.</figcaption>
+<figcaption class="small c-dim"><span class="c-ink">fig. 12</span> · drawing. What an agent's process gets in its environment.</figcaption>
 </figure>
+<ul class="short">
+<li><span class="n">1</span><span class="t">sulky speaks the REST APIs of GitHub, GitLab and Forgejo itself. A forge token goes only to the API of its own forge.</span></li>
+<li><span class="n">2</span><span class="t">Every session shows how it is billed. A subscription session never gets an API key, even if you configured one.</span></li>
+<li><span class="n">3</span><span class="t">An agent's environment is a whitelist, and API keys come only from the macOS keychain.</span></li>
+</ul>
+<details class="more">
+<summary>the details <span class="meta">3 paragraphs</span></summary>
+<div class="body">
+<div class="col">
+<p class="prose"><strong>Pull requests.</strong> sulky speaks the REST APIs of GitHub, GitLab (merge requests) and Forgejo directly; it needs neither <span class="code">gh</span>, <span class="code">glab</span> nor <span class="code">tea</span>. The host of a repository's <span class="code">origin</span> picks the account. A forge token goes only to the API of its own forge and host. sulky reads it from the keychain first, then from the forge's environment variable in the daemon's environment, and for GitHub last from <span class="code">gh auth token</span>. An agent can propose a pull request, which waits in your inbox; you open it, unless the project says <span class="code">agent_prs = "open"</span>.</p>
+<p class="prose"><strong>Billing.</strong> Every session records and shows its harness, its version and how it is billed: subscription, API key or provider. A subscription session never gets <span class="code">ANTHROPIC_API_KEY</span> or <span class="code">ANTHROPIC_AUTH_TOKEN</span>, even if you configured them, because they would switch billing to the API without you noticing; sulky warns that they are set. Sessions on an API key show their cost.</p>
+<p class="prose"><strong>Secrets.</strong> API keys come only from the macOS keychain. The environment of an agent is a whitelist, not the daemon's, and so is that of your setup scripts and shells (fig. 12). In a subscription session, a value in a harness's <span class="code">env</span> that refers to a secret-looking variable (<span class="code">$ANTHROPIC_API_KEY</span>, <span class="code">$X_TOKEN</span>) expands to nothing, so a key cannot slip in under another name. The tokens in an MCP server's <span class="code">env</span> and <span class="code">headers</span> are written to the log as <span class="code">[redacted]</span> by shims of protocol 2 and later (the <span class="code">session/new</span> frame of the file behind fig. 3 shows it); an older shim logs them as given, in a file only your user can read.</p>
+</div>
+</div>
+</details>
 </section>
 
 {{- /* src: docs/guide/harnesses.md § Security and billing ("no sandbox yet"); README.md (requirements, "Not available through ACP"); docs/guide/linux.md (tier, requirements, api_key, Antigravity login, ntfy); docs/guide/app.md (macOS 26, Apple silicon); ARCHITECTURE.md § Processes (what survives what), § Recovery ("Ended with the system"), § Workspaces and git (snapshots); docs/PROJECT.md §17 Delivery status; docs/open-points.md */ -}}
 <section id="limits" class="wrap sec">
 <hr class="hr-strong">
 <h2 class="disp h2" style="max-width: 760px;"><span class="c-dim">9</span> what it costs you, and what it can't do</h2>
+
+<ul class="short">
+<li><span class="n">1</span><span class="t">There is no sandbox. Agents run with your user's rights; approvals, policies and the environment whitelist decide what sulky lets through.</span></li>
+<li><span class="n">2</span><span class="t">The Mac app needs macOS 26 on Apple silicon. Linux is headless: the daemon, the CLI and the terminal UI, reached over SSH.</span></li>
+<li><span class="n">3</span><span class="t">A shim that dies ends its session, and a shutdown or logout ends the agents. Reclaim loads their conversations again.</span></li>
+</ul>
+<details class="more">
+<summary>the details <span class="meta">1 paragraph · 10 points</span></summary>
+<div class="body">
 <div class="col">
 <p class="prose">These are the limits the project's own documents list. The open points file is the live list.</p>
 <ul class="know prose">
@@ -354,6 +416,8 @@
 <li><strong>The first signed macOS release is not published yet.</strong> Notarization and an update between published versions still need verification.</li>
 </ul>
 </div>
+</div>
+</details>
 </section>
 
 {{- /* src: AGENTS.md § The model in brief (the eleven lines); docs/model.md */ -}}
@@ -381,6 +445,11 @@
 </tbody>
 </table>
 </div>
+<ul class="short">
+<li><span class="n">1</span><span class="t">Agents, terminals and dev servers outlive the daemon, and an update strands nothing.</span></li>
+<li><span class="n">2</span><span class="t">State is rebuilt from the logs, nothing waits on an agent, and one API is the only way in.</span></li>
+<li><span class="n">3</span><span class="t">Nothing destructive happens without your say, and pushes are never forced.</span></li>
+</ul>
 <div style="display: flex; flex-wrap: wrap; gap: 12px 36px; align-items: center;">
 <a href="https://github.com/gethash/sulky/blob/main/docs/model.md" class="link brand small">the model, in full</a>
 <a href="/docs/architecture/" class="link brand small">architecture notes</a>
@@ -389,4 +458,21 @@
 </div>
 </section>
 
+</div>
+{{ end }}
+
+{{ define "scripts" }}
+{{- /* The details fold the long text. A link or a search hit that points into a closed fold opens it, in the browsers that do not do that themselves. */ -}}
+<script>
+(function () {
+  function open() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    var el = id && document.getElementById(id);
+    var d = el && el.closest("details");
+    if (d && !d.open) { d.open = true; el.scrollIntoView(); }
+  }
+  addEventListener("hashchange", open);
+  open();
+})();
+</script>
 {{ end }}

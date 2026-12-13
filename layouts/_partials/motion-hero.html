@@ -1,0 +1,90 @@
+{{- /* One state of the home page's terminal crop, as the build draws it: calm (four
+things wait), a1 and a2 (an approval arrives, one line at a time, like a terminal
+redraw), press (the same screen while a is pressed), done (the row clears with the
+answer) and rest (the list closes up). rest is the last frame, the one that stays
+and the one a reader without motion sees. Every state has the same number of lines,
+so the crop never changes height. Keep each .ln on one line: the text is
+white-space: pre. */ -}}
+{{- $s := .s -}}
+{{- $pend := in (slice "a1" "a2" "press") $s -}}
+{{- $done := eq $s "done" -}}
+<div style="min-width: 1078px;">
+<div class="pad" style="padding-bottom: 6px;">
+<div class="ln"><span class="b">sulky</span><span class="c-sig b">_</span><span class="c-dim"> · </span><span class="c-sig b">needs you {{ if $pend }}5{{ else }}4{{ end }}</span>   <span class="b">1 Inbox</span>  <span class="c-dim">2 Board  3 Git  4 Activity</span>   <span class="c-border">│</span> <span class="c-dim">every project</span></div>
+</div>
+<div class="rule" style="margin: 0;"></div>
+<div style="display: grid; grid-template-columns: 58ch minmax(0, 1fr);">
+<div class="pad" style="padding-top: 10px;">
+<div class="ln b">Needs you</div>
+{{- if $pend }}
+<div class="sel"><div class="ln" style="display: flex;"><span style="flex: 1;">APPROVAL     Round tax per order · shop</span><span>12s</span></div><div class="ln">{{ if eq $s "a1" }} {{ else }}             ⏸ Run npm test -- --watch=false{{ end }}</div></div>
+{{- else if $done }}
+<div class="ln"><span class="c-green">✓ allowed once</span>  <span class="c-dim">Round tax per order · shop</span></div><div class="ln"> </div>
+{{- end }}
+<div class="ln" style="display: flex;"><span style="flex: 1;"><span class="c-red b">SETUP FAILED</span> Docs preview <span class="c-dim">· blog</span></span><span class="c-dim">20m</span></div>
+<div class="ln c-dim">             npm ci exited with 1</div>
+<div class="ln" style="display: flex;"><span style="flex: 1;"><span class="c-yellow b">RATE LIMIT  </span> Search index rebuild <span class="c-dim">· api</span></span><span class="c-dim">4m</span></div>
+<div class="ln c-dim">             resets in 23m (14:30)</div>
+<div class="ln" style="display: flex;"><span style="flex: 1;"><span class="c-yellow b">STALLED     </span> Fix login redirect <span class="c-dim">· web</span></span><span class="c-dim">9m</span></div>
+<div class="ln c-dim">             no output for 9m</div>
+<div class="ln" style="display: flex;"><span style="flex: 1;"><span class="c-cyan b">WAITING     </span> Coupon endpoint <span class="c-dim">· shop</span></span><span class="c-dim">2m</span></div>
+<div class="ln c-dim">             Should coupons stack with sale prices?</div>
+{{- if not (or $pend $done) }}
+<div class="ln"> </div><div class="ln"> </div>
+{{- end }}
+<div class="ln"> </div>
+<div class="ln b">Projects</div>
+{{- if $pend }}
+<div class="ln c-sig">▼ shop  1 approval · 1 waiting · 1 running</div>
+{{- else }}
+<div class="ln c-cyan">▼ shop  1 waiting · 2 running</div>
+{{- end }}
+<div class="ln c-dim">  PR #57 draft · run :20040</div>
+{{- if $pend }}
+<div class="ln" style="display: flex;"><span style="width: 30ch;">  Round tax per order</span><span class="c-sig" style="flex: 1;">approval</span><span class="c-dim">12s</span></div>
+{{- else }}
+<div class="ln sel" style="display: flex;"><span style="width: 30ch;">  Round tax per order</span><span style="flex: 1;">running</span><span>{{ if $done }}0s{{ else if eq $s "rest" }}0s{{ else }}4m{{ end }}</span></div>
+{{- end }}
+<div class="ln" style="display: flex;"><span style="width: 30ch;">  <span class="c-dim">↳</span> Tax tests</span><span class="c-green" style="flex: 1;">running</span><span class="c-dim">40s</span></div>
+<div class="ln" style="display: flex;"><span style="width: 30ch;">  Coupon endpoint</span><span class="c-cyan" style="flex: 1;">waiting</span><span class="c-dim">2m</span></div>
+<div class="ln c-yellow">▼ api  1 rate limit</div>
+<div class="ln" style="display: flex;"><span style="width: 30ch;">  Search index rebuild</span><span class="c-yellow" style="flex: 1;">rate limit</span><span class="c-dim">4m</span></div>
+<div class="ln c-yellow">► web  1 stalled</div>
+<div class="ln c-red">► blog  1 setup failed</div>
+</div>
+<div class="pad" style="padding-top: 10px; border-left: 1px solid var(--border);">
+<div class="ln"><span class="b">▶ Round tax per order</span>  {{ if $pend }}<span class="c-sig b">approval</span> <span class="c-dim">12s</span>{{ else }}<span class="c-green b">running</span> <span class="c-dim">{{ if eq $s "calm" }}4m{{ else }}0s{{ end }}</span>{{ end }}</div>
+<div class="ln c-dim" style="overflow: hidden; text-overflow: ellipsis;">Claude Code · Opus 5.5 · sulky/round-tax ↑3 <span class="c-green">+36</span> <span class="c-red">−7</span> · PR #57 draft · started 1 workspace</div>
+{{- if $pend }}
+<div class="ln c-sig b">⏸ Run npm test -- --watch=false</div>
+<div class="ln"><span class="b">a</span> <span class="c-dim">allow ·</span> <span class="b">A</span> <span class="c-dim">always ·</span> <span class="b">x</span> <span class="c-dim">deny ·</span> <span class="b">p</span> <span class="c-dim">prompt</span></div>
+{{- else }}
+<div class="ln"><span class="b">p</span> <span class="c-dim">prompt ·</span> <span class="b">c</span> <span class="c-dim">cancel ·</span> <span class="b">⇧⇥</span> <span class="c-dim">stop ·</span> <span class="b">d</span> <span class="c-dim">diff</span></div>
+{{- end }}
+<div class="rule"></div>
+<div class="ln c-cyan b">» Round VAT per order instead of per line item, and add a test.</div>
+<div class="ln">I'll find every place that rounds VAT first.</div>
+<div class="ln c-dim"> ┌ Read src/cart/tax.ts</div>
+<div class="ln"><span class="c-dim"> ├ </span><span class="b">subagent</span><span class="c-dim"> · Find VAT rounding call sites · done · 9 tools</span></div>
+<div class="ln c-dim"> │ Rounding happens in round.ts and in two invoice templates.</div>
+<div class="ln c-dim"> ├ Edit src/cart/round.ts</div>
+<div class="ln c-dim"> ├ Started workspace shop/tax-tests · Codex · gpt-5.5-codex</div>
+<div class="ln c-dim"> │ Write tests for VAT per order in src/cart/</div>
+{{- if $pend }}
+<div class="ln"><span class="c-dim"> └ </span><span class="c-sig b">⏸ Run npm test -- --watch=false</span></div>
+{{- else if ne $s "calm" }}
+<div class="ln c-dim"> └ Run npm test -- --watch=false</div>
+<div class="ln">   <span class="c-green">✓ allowed once</span></div>
+{{- end }}
+</div>
+</div>
+<div class="rule" style="margin: 0;"></div>
+<div class="pad" style="padding-top: 8px; padding-bottom: 8px;">
+<div class="ln" style="display: flex; justify-content: space-between; gap: 24px;">
+{{- if $pend }}<span><span class="b">a</span> allow · <span class="b">A</span> always · <span class="b">x</span> deny · <span class="b">p</span> prompt   <span class="c-dim">? help · 1–4 view · n next waiting · q quit</span></span>
+{{- else if $done }}<span><span class="c-green">✓</span> allowed once: Run npm test -- --watch=false (shop/round-tax)</span>
+{{- else }}<span class="c-dim">? help · 1–4 view · n next waiting · q quit</span>{{ end }}
+<span class="c-dim">Claude 5h 62% · 7d 31%  Codex 5h 34% · 7d 12%</span>
+</div>
+</div>
+</div>

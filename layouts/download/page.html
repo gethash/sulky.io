@@ -55,9 +55,16 @@ build from source instead. Schema:
 <div><dt class="k">the app needs</dt><dd class="v">macOS 26 · Apple silicon</dd></div>
 <div><dt class="k">release notes</dt><dd class="v"><a href="#notes" class="link">what changed</a></dd></div>
 </dl>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px;">
+<div class="getbox">
+<img src="/img/app-icon-256.png" width="96" height="96" alt="">
+<div class="getbox-in">
+<span class="brand b" style="font-size: 20px;">sulky for Mac</span>
+<span class="small c-dim">{{ $dmgName }} · {{ with $dmgSize }}{{ . }} · {{ end }}macOS 26 on Apple silicon</span>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px;">
 <a href="{{ $dmgURL }}" class="btn">download {{ $dmgName }}</a>
-<span class="small c-dim">{{ with $dmgSize }}{{ . }} · {{ end }}signed, notarized · <a href="#checksums" class="link">SHA256 below</a></span>
+<span class="small c-dim">signed, notarized · <a href="#checksums" class="link">SHA256 below</a></span>
+</div>
+</div>
 </div>
 <nav aria-label="On this page" class="jump brand" style="display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 14px; font-weight: 500;">
 <a href="#mac">mac app</a><a href="#homebrew">command line from Homebrew</a><a href="#linux">linux</a><a href="#source">from source</a><a href="#checksums">checksums</a><a href="#notes">release notes</a>
@@ -70,10 +77,17 @@ build from source instead. Schema:
 <div class="ln"><span class="c-yellow b">!</span> sulky has no release yet – build it from source, or watch the repository</div>
 </div></div>
 <p class="prose" style="max-width: 760px;">There is no published version, so there is no download, no Homebrew formula to install and no Linux archive. Until the first release, build sulky yourself: the command line in a minute, the Mac app with Xcode. The steps are below. When a release exists, this page shows its version, date, files and SHA256 checksums.</p>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px;">
+<div class="getbox">
+<img src="/img/app-icon-256.png" width="96" height="96" alt="">
+<div class="getbox-in">
+<span class="brand b" style="font-size: 20px;">sulky for Mac</span>
+<span class="small c-dim">no release yet · macOS 26 on Apple silicon</span>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px;">
 <a href="#source" class="btn">build from source</a>
 <a href="https://github.com/gethash/sulky/releases" class="link">releases on GitHub</a>
 <a href="https://github.com/gethash/sulky" class="link">watch the repository</a>
+</div>
+</div>
 </div>
 {{ end }}
 </section>

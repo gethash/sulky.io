@@ -1,0 +1,20 @@
+{{- /* A terminal crop that plays once, as a terminal redraws, when it first scrolls into
+view (assets/js/motion.js). The server writes the last frame into the page, so a reader
+without script or with prefers-reduced-motion sees that; the frames are JSON beside it.
+Params: page, kind (hero, diff or hand: the layouts/_partials/motion-<kind>.html that
+draws a state), frames (t in ms, s the state, keys), last (the state that stays), label
+(what the last frame shows, for assistive technology), ch (the crop's height in px,
+the same in every frame so nothing shifts), id, class. */ -}}
+{{- $p := . -}}
+{{- $p.page.Store.Set "motion" true -}}
+{{- $out := slice -}}
+{{- range $p.frames -}}
+{{- $out = $out | append (dict "t" .t "html" (string (partial (printf "motion-%s.html" $p.kind) (dict "s" .s))) "keys" (string (partial "motion-keys.html" (.keys | default slice)))) -}}
+{{- end -}}
+<figure class="motion {{ $p.class }}" data-motion{{ with $p.id }} id="{{ . }}"{{ end }} style="margin: 0; display: flex; flex-direction: column; gap: 12px; min-width: 0;">
+<div class="tui term screen crop" tabindex="0" role="region" aria-label="{{ $p.label }}" style="height: {{ $p.ch }}px;">
+<pre class="tp">{{ partial (printf "motion-%s.html" $p.kind) (dict "s" $p.last) }}</pre>
+</div>
+<div class="ks"><div class="keys"></div><button type="button" class="key replay" hidden>replay</button></div>
+<script type="application/json" class="frames">{{ $out | jsonify | safeJS }}</script>
+</figure>

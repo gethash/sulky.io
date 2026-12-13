@@ -1,0 +1,20 @@
+{{- /* One state of the hand-off crop on /features/: ready (the workspace waits), ask
+(H pressed: the footer asks), yes (y pressed, the same screen) and off (handed off).
+off is the last frame. The footer keeps two lines of room, so a narrow crop that
+wraps the question does not change the crop's height. */ -}}
+{{- $s := .s -}}
+<div class="pad">
+<div class="ln"><span class="b">▶ Fix login redirect</span>  {{ if eq $s "off" }}<span class="c-blue b">handed off</span>{{ else }}<span class="c-cyan b">waiting</span>{{ end }} <span class="c-dim">3m</span></div>
+<div class="ln c-dim">Claude Code · Opus 5.5 · sulky/fix-login-redirect</div>
+<div class="ln"> </div>
+{{- if eq $s "off" }}
+<div class="ln c-blue">→ claude --resume 9f2c41e8-5b0d-4c1e-a7f2-0d6e3b1c8a44</div>
+<div class="ln"> </div>
+<div class="ln"><span class="c-red">!</span> R takes it back into sulky</div>
+<div class="ln"> </div>
+{{- else }}
+<div class="ln"> </div><div class="ln"> </div><div class="ln"> </div><div class="ln"> </div>
+{{- end }}
+<div class="rule"></div>
+<div class="ln wr" style="min-height: 38px;">{{ if eq $s "ready" }}<span class="c-dim">p write · t terminals · d diff · e rename · ? help</span>{{ else if eq $s "off" }}handed off – claude --resume 9f2c41e8-…{{ else }}<span class="c-sig b">hand off Fix login redirect to the terminal (waits for the turn)?</span><span class="c-dim">  [y/N]</span>{{ end }}</div>
+</div>

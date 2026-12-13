@@ -1,0 +1,147 @@
+{{ define "main" }}
+<div class="compare-body" data-pagefind-body>
+<section class="wrap sect hero" style="--pt: 72px; --pb: 40px; --gap: 28px; display: flex; flex-direction: column;">
+<h1 class="disp h1" data-pagefind-meta="title" style="max-width: 980px;">how sulky differs from the other tools</h1>
+<div style="max-width: 800px; display: flex; flex-direction: column; gap: 16px;">
+<p class="lead">sulky is a local daemon with a Mac app, a TUI and a CLI. It runs Claude Code, Codex, OpenCode and Antigravity in git worktrees over the Agent Client Protocol and collects what waits for you in one inbox.</p>
+<p class="prose">Five tools are compared: Conductor, Claude Squad, Claude Code, Codex and Grok Build. This page lists where they differ, as their own docs state it. It is not a ranking. Where sulky is behind, it says so.</p>
+<p class="small c-dim" style="margin: 0;">checked on 13 Dec 2026 · <a class="link" href="https://github.com/gethash/sulky/issues/new">corrections welcome</a></p>
+</div>
+<nav aria-label="On this page" style="display: flex; flex-direction: column; gap: 14px; padding-top: 8px;">
+<p class="small c-dim" style="margin: 0;">on this page</p>
+<ol class="on">
+<li><a href="#table"><span class="n">1</span><span class="t">the five tools, row by row</span></a></li>
+<li><a href="#ahead"><span class="n">2</span><span class="t">where others are ahead</span></a></li>
+<li><a href="#different"><span class="n">3</span><span class="t">where sulky is different</span></a></li>
+<li><a href="#notes"><span class="n">4</span><span class="t">notes</span></a></li>
+<li><a href="#sources"><span class="n">5</span><span class="t">sources</span></a></li>
+</ol>
+</nav>
+</section>
+
+<section class="wrap sect" style="--pt: 48px; --pb: 72px; --gap: 24px; display: flex; flex-direction: column;">
+<hr class="hr-strong">
+<h2 id="table" class="disp h2" style="max-width: 760px;">the five tools, row by row</h2>
+<div class="legend">
+<span><b>–</b> not in their docs. A gap in the pages read, not a claim that the tool lacks it.</span>
+<span><sup><a href="#sources">n</a></sup> the numbered source below, read 2026-12-13.</span>
+<span>sulky’s column comes from its own docs.</span>
+</div>
+<div class="xt-wide" style="overflow-x: auto;">
+<table class="cmp2"><colgroup><col style="width:10.5%"><col style="width:16.5%"><col style="width:14.6%"><col style="width:14.6%"><col style="width:14.6%"><col style="width:14.6%"><col style="width:14.6%"></colgroup>
+<thead>
+<tr><th rowspan="2" class="rh corner" scope="col">difference</th><th rowspan="2" class="sk1" scope="col">sulky</th>{{ range $g := slice (dict "n" "mac app" "s" 1) (dict "n" "terminal" "s" 1) (dict "n" "the vendors’ own apps" "s" 3) }}<th colspan="{{ $g.s }}" class="grp gs" scope="colgroup">{{ $g.n }}</th>{{ end }}</tr>
+<tr>{{ $prev := "" }}{{ range .Params.tools }}<th scope="col" class="tool{{ if ne .group $prev }} gs{{ end }}">{{ .name }}{{ with .sub }}{{ if hasPrefix . "(" }} {{ end }}<span class="sub">{{ . }}</span>{{ end }}</th>{{ $prev = .group }}{{ end }}</tr>
+</thead>
+<tbody>
+{{ range .Params.rows }}<tr><th scope="row" class="rh">{{ .what }}</th><td class="sk1">{{ .sulky | safeHTML }}</td>{{ $prev := "" }}{{ range $i, $c := .cells }}{{ $g := (index $.Params.tools $i).group }}<td class="{{ if not $c }}nd {{ end }}{{ if ne $g $prev }}gs{{ end }}"{{ if not $c }} title="not in their docs"{{ end }}>{{ if $c }}{{ $c | safeHTML }}{{ else }}–{{ end }}</td>{{ $prev = $g }}{{ end }}</tr>
+{{ end }}</tbody>
+</table>
+</div>
+<div class="xt-cards" data-pagefind-ignore>
+<article class="xt"><h3>sulky</h3><dl>
+{{ range .Params.rows }}<div class="r"><dt>{{ .what }}</dt><dd>{{ .sulky | safeHTML }}</dd></div>
+{{ end }}</dl></article>
+{{ range $i, $t := .Params.tools }}<article class="xt"><h3>{{ $t.name }}{{ with $t.sub }}{{ if hasPrefix . "(" }} {{ end }}<span class="sub">{{ . }}</span>{{ end }}</h3><dl>
+{{ range $.Params.rows }}{{ $c := index .cells $i }}{{ if $c }}<div class="r"><dt>{{ .what }}</dt><dd>{{ $c | safeHTML }}</dd></div>
+{{ end }}{{ end }}</dl>
+{{ $nd := slice }}{{ range $.Params.rows }}{{ if not (index .cells $i) }}{{ $nd = $nd | append .what }}{{ end }}{{ end }}{{ with $nd }}<p class="ndl">not in their docs: {{ delimit . ", " }}</p>{{ end }}</article>
+{{ end }}
+</div>
+<p class="cap">Each column is a snapshot; these tools change week by week. Notes <a href="#note-a">a</a>, <a href="#note-b">b</a> and <a href="#note-c">c</a> say what the table leaves open.</p>
+</section>
+
+<section class="wrap sect" style="--pt: 48px; --pb: 72px; --gap: 28px; display: flex; flex-direction: column;">
+<hr class="hr-strong">
+<h2 id="ahead" class="disp h2">where others are ahead</h2>
+<ul class="flat">
+<li><b>cloud execution.</b> Conductor Cloud, Claude Code on the web, Codex cloud and Grok Build’s cloud agents run tasks on remote VMs that keep working with your laptop closed. sulky runs only on your machine, or on a Linux box you own.<sup><a href="#s2">2</a>,<a href="#s4">4</a>,<a href="#s5">5</a>,<a href="#s6">6</a></sup></li>
+<li><b>sandboxing.</b> Codex has an OS-enforced sandbox, Grok Build offers a sandbox in Auto-review, and Conductor Cloud and the cloud agents are isolated VMs. sulky has no sandbox yet: agents run with your user’s rights.<sup><a href="#s15">15</a>,<a href="#s18">18</a>,<a href="#s2">2</a></sup></li>
+<li><b>platforms.</b> Windows and Linux desktop apps exist for Claude Code, Codex and Grok Build; on Linux the first two are in beta or preview. sulky’s app needs macOS 26 on Apple silicon. On Linux sulky is headless. Its docs do not mention Windows.<sup><a href="#s9">9</a>,<a href="#s30">30</a>,<a href="#s10">10</a>,<a href="#s31">31</a>,<a href="#s28">28</a></sup></li>
+<li><b>mobile and web.</b> Conductor has an iOS app, Claude Code and Codex have mobile and web, and Grok Build has web and mobile. sulky has notifications (macOS, ntfy) and nothing else on a phone.<sup><a href="#s24">24</a>,<a href="#s4">4</a>,<a href="#s27">27</a>,<a href="#s21">21</a></sup></li>
+<li><b>Claude Code does part of this itself.</b> Its agent view groups background sessions that need input, runs them under a supervisor and puts them in worktrees, and <span class="code">/rewind</span> restores checkpoints. For someone who only uses Claude, sulky adds the cross-agent part of the inbox, not the idea.<sup><a href="#s3">3</a>,<a href="#s23">23</a></sup></li>
+<li><b>more agents.</b> Conductor runs six, including Grok Build’s agent and Antigravity, and Claude Squad runs any program you give it by profile. Claude Code, Codex and Grok Build each run their own agent only. sulky has four, plus custom ACP agents, and no Grok Build agent.<sup><a href="#s7">7</a>,<a href="#s8">8</a>,<a href="#s9">9</a>,<a href="#s10">10</a>,<a href="#s11">11</a></sup></li>
+<li><b>team features.</b> Conductor Cloud has Multiplayer: members of an organization share workspaces and chats and hand work to a teammate. sulky is single-user by design.<sup><a href="#s35">35</a></sup></li>
+<li><b>more forges.</b> Grok Build’s cloud agents work with Bitbucket Cloud and Azure DevOps. sulky supports GitHub, GitLab and Forgejo only.<sup><a href="#s6">6</a></sup></li>
+<li><b>review and preview.</b> Conductor has a Checks tab that gathers git status, CI, deployments, comments and todos, and Claude Code desktop opens a running app in a Browser pane. sulky shows a pull request’s checks and whether it can merge, and has no in-app browser.<sup><a href="#s36">36</a>,<a href="#s9">9</a></sup></li>
+</ul>
+<h3 class="disp h3">and per tool</h3>
+<ul class="flat">
+<li><b>Conductor</b>: Cloud sandboxes, an iOS app, multiplayer, an API, workspaces started from Linear or GitHub issues, a Checks tab.<sup><a href="#s2">2</a>,<a href="#s24">24</a>,<a href="#s25">25</a>,<a href="#s37">37</a>,<a href="#s36">36</a></sup></li>
+<li><b>Claude Squad</b>: runs any program you give it as it is, in tmux; a terminal app that needs only tmux and <span class="code">gh</span>.<sup><a href="#s8">8</a></sup></li>
+<li><b>Claude Code</b>: the first-party Claude agent, with cloud sessions, mobile, Remote Control and scheduled tasks.<sup><a href="#s26">26</a>,<a href="#s4">4</a></sup></li>
+<li><b>Codex</b>: cloud tasks, mobile and an OS-level sandbox.<sup><a href="#s5">5</a>,<a href="#s27">27</a>,<a href="#s15">15</a></sup></li>
+<li><b>Grok Build</b>: cloud VMs, four forges, web and mobile, Slack and Linear triggers, its own models; sulky cannot run its agent.<sup><a href="#s6">6</a>,<a href="#s21">21</a></sup></li>
+</ul>
+</section>
+
+<section class="wrap sect" style="--pt: 48px; --pb: 72px; --gap: 28px; display: flex; flex-direction: column;">
+<hr class="hr-strong">
+<h2 id="different" class="disp h2">where sulky is different</h2>
+<ul class="flat">
+<li><b>one rule set across four agents.</b> Approval policies are written once, by command, path or tool, and apply to Claude Code, Codex, OpenCode and Antigravity.</li>
+<li><b>one inbox across agents and projects.</b> Not only Claude’s sessions: every agent sulky runs, every project.</li>
+<li><b>sessions that outlive the daemon, by design.</b> A shim per session owns the agent and its event log, and a restarted daemon rebuilds its state from that log.</li>
+<li><b>hand off and reclaim.</b> Each of the four agents can be taken over in its own CLI and loaded back with its context.</li>
+<li><b>a rewind that destroys nothing.</b> Restored files go into a new <span class="code">&lt;name&gt;-before-rewind</span> workspace, and the current state stays where it was.</li>
+<li><b>Apache-2.0.</b> All of sulky is open source. Claude Code is proprietary, and the Codex CLI is Apache-2.0 while its app and cloud are not open source.<sup><a href="#s32">32</a>,<a href="#s33">33</a></sup></li>
+<li><b>no sulky account and no fee.</b> You use each agent’s own login or API key.</li>
+<li><b>no silent API billing.</b> <span class="code">ANTHROPIC_API_KEY</span> is never passed to a subscription session, and every session shows which billing path it uses.</li>
+</ul>
+</section>
+
+<section class="wrap sect" style="--pt: 48px; --pb: 72px; --gap: 28px; display: flex; flex-direction: column;">
+<hr class="hr-strong">
+<h2 id="notes" class="disp h2">notes</h2>
+<div class="cnotes">
+<p id="note-a"><span class="lt">a</span>Conductor’s docs say two things about local sessions. Its cloud FAQ: “If you close the app or shut down your Mac, those sessions end.”<sup><a href="#s2">2</a></sup> Its 0.103.0 changelog: “Updating or restarting Conductor no longer stops agents working in local workspaces.”<sup><a href="#s1">1</a></sup> The table says what each covers and leaves the closed-app case open.</p>
+<p id="note-b"><span class="lt">b</span>Grok Build’s docs live at docs.grok.com.<sup><a href="#s6">6</a></sup> The rename from Cursor was read in news articles, not in a first-party post. Conductor’s docs still call that agent Cursor.<sup><a href="#s7">7</a></sup></p>
+<p id="note-c"><span class="lt">c</span>Conductor’s docs list six agents; its home page still names three.<sup><a href="#s7">7</a></sup> Versions read: Conductor 0.105.0 and Claude Squad 1.0.20. Claude Code, Codex and Grok Build give no single product version, and their plan prices were not read.</p>
+</div>
+</section>
+
+<section class="wrap sect" style="--pt: 48px; --pb: 96px; --gap: 28px; display: flex; flex-direction: column;">
+<hr class="hr-strong">
+<h2 id="sources" class="disp h2">sources</h2>
+<ol class="srcs">
+<li id="s1" value="1"><span class="c-dim">Conductor, changelog 0.103.0</span> <a class="link mono" href="https://www.conductor.build/changelog/0.103.0-antigravity-in-conductor">https://www.conductor.build/changelog/0.103.0-antigravity-in-conductor</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s2" value="2"><span class="c-dim">Conductor, cloud FAQ</span> <a class="link mono" href="https://www.conductor.build/docs/cloud/faq">https://www.conductor.build/docs/cloud/faq</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s3" value="3"><span class="c-dim">Claude Code, agent view</span> <a class="link mono" href="https://code.claude.com/docs/en/agent-view.md">https://code.claude.com/docs/en/agent-view.md</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s4" value="4"><span class="c-dim">Claude Code, on the web</span> <a class="link mono" href="https://code.claude.com/docs/en/claude-code-on-the-web.md">https://code.claude.com/docs/en/claude-code-on-the-web.md</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s5" value="5"><span class="c-dim">Codex, cloud</span> <a class="link mono" href="https://learn.chatgpt.com/docs/cloud.md">https://learn.chatgpt.com/docs/cloud.md</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s6" value="6"><span class="c-dim">Grok Build, cloud agents</span> <a class="link mono" href="https://docs.grok.com/build/agents-window/cloud-agent.md">https://docs.grok.com/build/agents-window/cloud-agent.md</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s7" value="7"><span class="c-dim">Conductor, harnesses</span> <a class="link mono" href="https://www.conductor.build/docs/reference/harnesses">https://www.conductor.build/docs/reference/harnesses</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s8" value="8"><span class="c-dim">Claude Squad, README</span> <a class="link mono" href="https://github.com/smtg-ai/claude-squad">https://github.com/smtg-ai/claude-squad</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s9" value="9"><span class="c-dim">Claude Code, desktop</span> <a class="link mono" href="https://code.claude.com/docs/en/desktop.md">https://code.claude.com/docs/en/desktop.md</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s10" value="10"><span class="c-dim">Codex, app</span> <a class="link mono" href="https://learn.chatgpt.com/docs/app.md">https://learn.chatgpt.com/docs/app.md</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s11" value="11"><span class="c-dim">Grok Build, models and pricing</span> <a class="link mono" href="https://docs.grok.com/build/agents-window/models-and-pricing.md">https://docs.grok.com/build/agents-window/models-and-pricing.md</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s12" value="12"><span class="c-dim">Conductor, git worktrees</span> <a class="link mono" href="https://www.conductor.build/docs/concepts/git-worktrees">https://www.conductor.build/docs/concepts/git-worktrees</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s13" value="13"><span class="c-dim">Conductor, FAQ</span> <a class="link mono" href="https://www.conductor.build/docs/faq">https://www.conductor.build/docs/faq</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s14" value="14"><span class="c-dim">Codex, git worktrees</span> <a class="link mono" href="https://learn.chatgpt.com/docs/environments/git-worktrees.md">https://learn.chatgpt.com/docs/environments/git-worktrees.md</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s15" value="15"><span class="c-dim">Codex, agent approvals and security</span> <a class="link mono" href="https://learn.chatgpt.com/docs/agent-approvals-security.md">https://learn.chatgpt.com/docs/agent-approvals-security.md</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s16" value="16"><span class="c-dim">Grok Build, worktrees</span> <a class="link mono" href="https://docs.grok.com/build/agents-window/configuration/worktrees.md">https://docs.grok.com/build/agents-window/configuration/worktrees.md</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s17" value="17"><span class="c-dim">Conductor, settings</span> <a class="link mono" href="https://www.conductor.build/docs/reference/settings">https://www.conductor.build/docs/reference/settings</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s18" value="18"><span class="c-dim">Grok Build, run modes</span> <a class="link mono" href="https://docs.grok.com/build/agents-window/agent/security/run-modes.md">https://docs.grok.com/build/agents-window/agent/security/run-modes.md</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s19" value="19"><span class="c-dim">Conductor, troubleshooting</span> <a class="link mono" href="https://www.conductor.build/docs/troubleshooting/issues">https://www.conductor.build/docs/troubleshooting/issues</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s20" value="20"><span class="c-dim">Codex, code review</span> <a class="link mono" href="https://learn.chatgpt.com/docs/code-review.md">https://learn.chatgpt.com/docs/code-review.md</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s21" value="21"><span class="c-dim">Grok Build, Agents Window</span> <a class="link mono" href="https://docs.grok.com/build/agents-window/agent/agents-window.md">https://docs.grok.com/build/agents-window/agent/agents-window.md</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s22" value="22"><span class="c-dim">Conductor, checkpoints</span> <a class="link mono" href="https://www.conductor.build/docs/reference/checkpoints">https://www.conductor.build/docs/reference/checkpoints</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s23" value="23"><span class="c-dim">Claude Code, checkpointing</span> <a class="link mono" href="https://code.claude.com/docs/en/checkpointing.md">https://code.claude.com/docs/en/checkpointing.md</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s24" value="24"><span class="c-dim">Conductor, remote control</span> <a class="link mono" href="https://www.conductor.build/docs/reference/remote-control">https://www.conductor.build/docs/reference/remote-control</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s25" value="25"><span class="c-dim">Conductor, API</span> <a class="link mono" href="https://www.conductor.build/docs/api">https://www.conductor.build/docs/api</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s26" value="26"><span class="c-dim">Claude Code, platforms</span> <a class="link mono" href="https://code.claude.com/docs/en/platforms.md">https://code.claude.com/docs/en/platforms.md</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s27" value="27"><span class="c-dim">Codex, mobile</span> <a class="link mono" href="https://learn.chatgpt.com/docs/mobile.md">https://learn.chatgpt.com/docs/mobile.md</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s28" value="28"><span class="c-dim">Grok Build, install</span> <a class="link mono" href="https://docs.grok.com/build/agents-window/help/getting-started/install.md">https://docs.grok.com/build/agents-window/help/getting-started/install.md</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s29" value="29"><span class="c-dim">Conductor, installation</span> <a class="link mono" href="https://www.conductor.build/docs/installation">https://www.conductor.build/docs/installation</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s30" value="30"><span class="c-dim">Claude Code, desktop on Linux</span> <a class="link mono" href="https://code.claude.com/docs/en/desktop-linux.md">https://code.claude.com/docs/en/desktop-linux.md</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s31" value="31"><span class="c-dim">Codex, Linux app</span> <a class="link mono" href="https://learn.chatgpt.com/docs/linux/linux-app.md">https://learn.chatgpt.com/docs/linux/linux-app.md</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s32" value="32"><span class="c-dim">Claude Code, repository license</span> <a class="link mono" href="https://github.com/anthropics/claude-code">https://github.com/anthropics/claude-code</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s33" value="33"><span class="c-dim">Codex, open source</span> <a class="link mono" href="https://learn.chatgpt.com/docs/open-source.md">https://learn.chatgpt.com/docs/open-source.md</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s34" value="34"><span class="c-dim">Codex, pricing</span> <a class="link mono" href="https://developers.openai.com/codex/pricing">https://developers.openai.com/codex/pricing</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s35" value="35"><span class="c-dim">Conductor, multiplayer</span> <a class="link mono" href="https://www.conductor.build/docs/cloud/collaboration">https://www.conductor.build/docs/cloud/collaboration</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s36" value="36"><span class="c-dim">Conductor, checks</span> <a class="link mono" href="https://www.conductor.build/docs/reference/checks">https://www.conductor.build/docs/reference/checks</a> <span class="c-dim">· read 2026-12-13</span></li>
+<li id="s37" value="37"><span class="c-dim">Conductor, first workspace</span> <a class="link mono" href="https://www.conductor.build/docs/first-workspace">https://www.conductor.build/docs/first-workspace</a> <span class="c-dim">· read 2026-12-13</span></li>
+</ol>
+</section>
+</div>
+{{ end }}

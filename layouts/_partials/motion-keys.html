@@ -1,0 +1,3 @@
+{{- /* The keycaps shown under a crop: a list of {k, l, down}. A pressed key is drawn
+down, as .key:active draws it. */ -}}
+{{- range . }}<span class="kc"><span class="key{{ if .down }} down{{ end }}">{{ .k }}</span>{{ with .l }}<span class="small">{{ . }}</span>{{ end }}</span>{{ end -}}

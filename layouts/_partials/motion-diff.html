@@ -1,0 +1,39 @@
+{{- /* One state of the per-turn diff crop on /features/: session (the workspace, d
+pressed), open (the diff on all turns, the patch not yet drawn), rail (the cursor
+on turn 3) and patch (turn 3's own patch). patch is the last frame. Keep each .ln
+on one line: the text is white-space: pre. */ -}}
+{{- $s := .s -}}
+<div class="pad">
+{{- if eq $s "session" }}
+<div class="ln"><span class="b">▶ Round tax per order</span>  <span class="c-cyan b">waiting</span> <span class="c-dim">2m</span></div>
+<div class="ln c-dim">Claude Code · Opus 5.5 · sulky/round-tax ↑3 <span class="c-green">+36</span> <span class="c-red">−7</span></div>
+<div class="rule"></div>
+<div class="ln wr"><span class="c-cyan b">»</span> Round VAT per order instead of per line item, and add a test.</div>
+<div class="ln">Rounding now happens once, on the sum.</div>
+<div class="ln c-dim"> ├ Edit src/cart/round.ts</div>
+<div class="ln c-dim"> └ Run npm test -- --watch=false</div>
+<div class="ln"> </div><div class="ln"> </div><div class="ln"> </div>
+<div class="rule"></div>
+<div class="ln"><span class="c-dim">p write · t terminals · </span><span class="b">d diff</span><span class="c-dim"> · e rename</span></div>
+{{- else }}
+<div class="ln" style="display: flex; justify-content: space-between;">{{ if eq $s "open" }}<span class="b">all turns · src/cart/round.ts</span>{{ else }}<span class="b">turn 3 · src/cart/round.ts</span><span class="c-dim">turn 3 of 4</span>{{ end }}</div>
+<div class="rule"></div>
+<div class="ln{{ if eq $s "open" }} sel{{ end }}">{{ if eq $s "open" }}›{{ else }} {{ end }} all turns</div>
+<div class="ln">  turn 4  Rename the helper            <span class="c-dim">1 file</span></div>
+<div class="ln{{ if ne $s "open" }} sel{{ end }}">{{ if eq $s "open" }} {{ else }}›{{ end }} turn 3  Round VAT per order          2 files</div>
+<div class="ln c-dim">  turns 1 and 2 changed no files</div>
+<div class="ln">  the branch against main</div>
+<div class="rule"></div>
+{{- if eq $s "patch" }}
+<div class="ln" style="display: flex; justify-content: space-between;"><span class="c-cyan">@@ -12,7 +12,9 @@</span><span class="c-dim">turn 3</span></div>
+<div class="ln c-red">-   return round(line.net * rate)</div>
+<div class="ln c-green">+   const vat = lines.reduce((s, l) =&gt;</div>
+<div class="ln c-green">+     s + l.net * rate, 0)</div>
+<div class="ln c-green">+   return round(vat)</div>
+{{- else }}
+<div class="ln"> </div><div class="ln"> </div><div class="ln"> </div><div class="ln"> </div><div class="ln"> </div>
+{{- end }}
+<div class="rule"></div>
+<div class="ln"><span class="b">t</span><span class="c-dim"> next turn · </span><span class="b">T</span><span class="c-dim"> previous · </span><span class="b">esc</span><span class="c-dim"> back</span></div>
+{{- end }}
+</div>

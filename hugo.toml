@@ -64,3 +64,10 @@ enableRobotsTXT = true
   [[module.mounts]]
     source = "../sulky/docs/development.md"
     target = "assets/sulky/docs/development.md"
+
+# The terminal crops align their columns with runs of spaces inside
+# white-space:pre lines. The HTML minifier collapses such runs even with
+# keepWhitespace (it spares only <pre>), and saves little here, so HTML stays
+# as written; CSS and JS are still minified.
+[minify]
+  disableHTML = true

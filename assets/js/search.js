@@ -54,7 +54,13 @@
     var narrow = window.innerWidth < 720;
     box.style.top = Math.round(f.bottom - pr.top + 8) + 'px';
     if (narrow) { box.style.left = Math.round(16 - pr.left) + 'px'; box.style.width = (window.innerWidth - 32) + 'px'; }
-    else { box.style.left = Math.round(f.left - pr.left) + 'px'; box.style.width = Math.min(680, window.innerWidth - 32) + 'px'; }
+    else {
+      // Results start at the field's left edge; where that would run off the screen (the docs
+      // field sits at the right edge of the frame) they hang from its right edge instead.
+      var w = Math.min(680, window.innerWidth - 32);
+      var x = f.left + w <= window.innerWidth - 16 ? f.left : Math.max(16, f.right - w);
+      box.style.left = Math.round(x - pr.left) + 'px'; box.style.width = w + 'px';
+    }
   }
 
   function close() {

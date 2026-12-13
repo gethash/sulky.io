@@ -1,22 +1,33 @@
 {{ define "main" }}
+<div data-pagefind-body>
 
 <section class="wrap sect hero" style="--pt: 72px; --pb: 64px; --gap: 32px; display: flex; flex-direction: column;">
-<h1 class="disp h1" style="max-width: 980px;">how work moves through sulky</h1>
-<p class="lead" style="max-width: 720px;">Four everyday flows, drawn the way sulky draws its own screens: who acts, the key they press, the step it adds to the trail, and the state the workspace is left in.</p>
+<h1 class="disp h1" style="max-width: 980px;">four things to do with sulky</h1>
+<p class="lead" style="max-width: 720px;">Each example is one situation worked through: the steps as the key that does them or the command, the screen at the moment that matters, and what you have at the end.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 12px 36px; font-size: 14px;" class="c-dim">
 <span><span class="b c-ink">you</span>, <span class="c-ink">sulky</span> or the agent, by its harness</span>
 <span style="display: flex; align-items: center; gap: 8px;"><span class="key sm">a</span> the key that does it</span>
 <span class="mono">┌ ├ └ a run of steps</span>
 <span>states in their word and color: <span class="c-sig">approval</span> <span class="c-cyan">waiting</span> <span class="c-green">running</span> <span class="c-blue">handed off</span></span>
 </div>
+<nav aria-label="On this page" style="display: flex; flex-direction: column; gap: 14px; padding-top: 8px;">
+<p class="small c-dim" style="margin: 0;">on this page</p>
+<ol class="on">
+<li><a href="#task"><span class="n">1</span><span class="t">a task, from prompt to pull request</span></a></li>
+<li><a href="#planner"><span class="n">2</span><span class="t">a planner hands work to other agents</span></a></li>
+<li><a href="#handoff"><span class="n">3</span><span class="t">hand off to the native CLI, take it back</span></a></li>
+<li><a href="#restart"><span class="n">4</span><span class="t">the daemon restarts, the agents don't</span></a></li>
+</ol>
+</nav>
 </section>
 
-<section class="wrap sect" style="--pt: 48px; --pb: 96px; --gap: 32px; display: flex; flex-direction: column;">
+<section id="task" class="wrap sect" style="--pt: 48px; --pb: 96px; --gap: 32px; display: flex; flex-direction: column;">
 <hr class="hr-strong">
 <div style="display: flex; flex-wrap: wrap; gap: 24px 64px; justify-content: space-between;">
 <h2 class="disp h2" style="max-width: 600px;">a task, from prompt to pull request</h2>
-<p class="prose" style="max-width: 560px;">One workspace, one agent, one approval. The right column is the same step on the command line, for scripts and for when you are on a server.</p>
+<p class="prose" style="max-width: 560px;">You have a small change to make in a shop project: round VAT once per order, not per line item. One workspace, one agent, one approval. The right column is the same step on the command line, for scripts and for when you are on a server.</p>
 </div>
+<p class="lbl">the steps</p>
 <div style="overflow-x: auto;">
 <div class="trail">
 <div class="row head"><span>who</span><span>key</span><span>step</span><span>state</span><span>or</span></div>
@@ -36,17 +47,47 @@
 <div class="row"><span class="b">you</span><span><span class="key sm">w</span></span><span>archived · branch deleted · <span class="c-dim">its history stays</span></span><span class="c-dim">idle</span><span class="c-dim">sulky ws prune --yes</span></div>
 </div>
 </div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr)); gap: 32px 64px; align-items: start;">
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<p class="lbl">the screen at the key moment</p>
+<div class="term screen"><div class="pad">
+<div class="ln"><span class="b">▶ Round VAT per order</span>  <span class="c-sig b">approval</span> <span class="c-dim">12s</span></div>
+<div class="ln c-dim">Claude Code · Opus 5.5 · sulky/round-vat</div>
+<div class="ln c-sig b">⏸ Run npm test -- --watch=false</div>
+<div class="ln"><span class="b">a</span> <span class="c-dim">allow ·</span> <span class="b">A</span> <span class="c-dim">always ·</span> <span class="b">x</span> <span class="c-dim">deny ·</span> <span class="b">p</span> <span class="c-dim">prompt</span></div>
+<div class="rule"></div>
+<div class="ln c-cyan b">» Round VAT per order instead of per line item</div>
+<div class="ln c-dim"> ┌ Read src/cart/tax.ts</div>
+<div class="ln c-dim"> ├ Edit src/cart/round.ts</div>
+<div class="ln"><span class="c-dim"> └ </span><span class="c-sig b">⏸ Run npm test -- --watch=false</span></div>
+</div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<p class="lbl">at the end</p>
+<p class="prose">The change is a commit with an <span class="code">Assisted-by</span> line for the agent, on its own branch, in pull request #57. The workspace is archived and its branch deleted once the work landed; the history of each turn stays readable.</p>
 <ul class="know prose c-dim" style="max-width: 760px; padding-left: 20px; margin: 0;">
 <li>A policy can answer the approval before it reaches you; chained shell commands are never allowed by a rule.</li>
 <li>Before archiving, sulky runs a dry run and names what would be lost. Uncommitted work refuses it unless you force it.</li>
 </ul>
+</div>
+</div>
 </section>
 
-<section class="wrap sect" style="--pt: 48px; --pb: 96px; --gap: 32px; display: flex; flex-direction: column;">
+<section id="planner" class="wrap sect" style="--pt: 48px; --pb: 96px; --gap: 32px; display: flex; flex-direction: column;">
 <hr class="hr-strong">
 <div style="display: flex; flex-wrap: wrap; gap: 24px 64px; justify-content: space-between;">
 <h2 class="disp h2" style="max-width: 600px;">a planner hands work to other agents</h2>
-<p class="prose" style="max-width: 560px;">Claude on an expensive model plans the coupon rework and proposes two workspaces on cheaper agents. Each lane is one workspace over the same quarter hour, as the Activity view draws it.</p>
+<p class="prose" style="max-width: 560px;">Coupons need per-user limits, tests and docs. Claude on an expensive model plans the rework and proposes two workspaces on cheaper agents; you start them, and approve what they ask. Each lane is one workspace over the same quarter hour, as the Activity view draws it.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<p class="lbl">the steps</p>
+<ol class="how">
+<li><span class="key sm">N</span><span class="v">new workspace for the planner, with the whole task as its first prompt</span><span class="cli c-dim">sulky ws new shop plan-coupons -p "Rework coupons: per-user limits, tests, docs. Split it up."</span></li>
+<li><span class="key sm">y</span><span class="v">start a proposal as it was proposed; again for the next one</span><span class="cli c-dim">sulky inbox start wsproposal:w4k8m2q7x3dn</span></li>
+<li><span class="key sm">m</span><span class="v">or change its agent and model before it starts</span><span class="cli c-dim">sulky inbox start w4k8m2q7x3dn --harness opencode</span></li>
+<li><span class="key sm">a</span><span class="v">allow the test run a workspace asks for</span><span class="cli c-dim">sulky approve</span></li>
+<li><span class="key sm">4</span><span class="v">the Activity view: every workspace as a lane</span><span class="cli c-dim">sulky project activity shop</span></li>
+</ol>
 </div>
 <div style="overflow-x: auto;">
 <div class="lanes">
@@ -93,6 +134,26 @@
 </div>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr)); gap: 32px 64px; align-items: start;">
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<p class="lbl">the screen at the key moment</p>
+<div class="term screen"><div class="pad">
+<div class="ln" style="display: flex;"><span style="flex: 1;"><span class="b">PROPOSED    </span> Coupon tests <span class="c-dim">· shop</span></span><span class="c-dim">1m</span></div>
+<div class="ln c-dim">             new workspace on OpenCode · Sonnet 5.5:</div>
+<div class="ln c-dim">             Write tests for the coupon limits in api/</div>
+<div class="ln" style="display: flex;"><span style="flex: 1;"><span class="b">PROPOSED    </span> Coupon docs <span class="c-dim">· shop</span></span><span class="c-dim">1m</span></div>
+<div class="ln c-dim">             new workspace on Codex · gpt-5.5-codex:</div>
+<div class="ln c-dim">             Document the coupon endpoint in docs/api.md</div>
+<div class="rule"></div>
+<div class="ln"><span class="b">y</span> <span class="c-dim">start ·</span> <span class="b">m</span> <span class="c-dim">agent and model ·</span> <span class="b">x</span> <span class="c-dim">decline</span></div>
+</div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<p class="lbl">at the end</p>
+<p class="prose">Two workspaces ran on the agents you chose, each on its own branch. The planner read both answers and went on with its own part. Your inbox held only what needed you: the proposals, then one approval.</p>
+<p class="small c-dim" style="margin: 0;">Not what you want? <span class="key sm">x</span> declines a proposal, with a reason the planner reads.</p></div>
+</div>
+<p class="lbl">the planner's side</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr)); gap: 32px 64px; align-items: start;">
 <div class="term screen"><div class="pad">
 <div class="ln c-dim">the planner's transcript</div>
 <div class="rule"></div>
@@ -120,11 +181,19 @@
 </div>
 </section>
 
-<section class="wrap sect" style="--pt: 48px; --pb: 96px; --gap: 32px; display: flex; flex-direction: column;">
+<section id="handoff" class="wrap sect" style="--pt: 48px; --pb: 96px; --gap: 32px; display: flex; flex-direction: column;">
 <hr class="hr-strong">
 <div style="display: flex; flex-wrap: wrap; gap: 24px 64px; justify-content: space-between;">
 <h2 class="disp h2" style="max-width: 600px;">hand off to the native CLI, take it back</h2>
-<p class="prose" style="max-width: 560px;">For what the Agent Client Protocol can't carry, like Claude's questions with choices or rewinding in place, the session moves to the harness's own command line and comes back with its conversation.</p>
+<p class="prose" style="max-width: 560px;">Claude asks a question with choices, and the Agent Client Protocol can't carry those. The session moves to the harness's own command line, you answer there, and it comes back with its conversation.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<p class="lbl">the steps</p>
+<ol class="how">
+<li><span class="key sm">H</span><span class="v">hand the session off, after a confirm; sulky shows the command that continues it</span><span class="cli c-dim">sulky s handoff web/fix-login-redirect</span></li>
+<li><span class="c-dim mono">$</span><span class="v">run that command in your terminal, pick from the choices, quit</span><span class="cli c-dim">claude --resume 9f2c41e8-5b0d-4c1e-a7f2-0d6e3b1c8a44</span></li>
+<li><span class="key sm">R</span><span class="v">take the session back into sulky</span><span class="cli c-dim">sulky s reclaim web/fix-login-redirect</span></li>
+</ol>
 </div>
 <div style="overflow-x: auto;">
 <div class="lanes">
@@ -157,18 +226,47 @@
 </div>
 </div>
 </div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr)); gap: 32px 64px; align-items: start;">
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<p class="lbl">the screen at the key moment</p>
+<div class="term screen"><div class="pad">
+<div class="ln"><span class="b">▶ Fix login redirect</span>  <span class="c-blue b">handed off</span> <span class="c-dim">3m</span></div>
+<div class="ln c-dim">Claude Code · Opus 5.5 · sulky/fix-login-redirect</div>
+<div class="ln"> </div>
+<div class="ln c-blue">→ claude --resume 9f2c41e8-5b0d-4c1e-a7f2-0d6e3b1c8a44</div>
+<div class="ln"> </div>
+<div class="ln"><span class="c-red">!</span> R takes it back into sulky</div>
+<div class="rule"></div>
+<div class="ln"><span class="b">R</span> <span class="c-dim">reclaim</span></div>
+</div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<p class="lbl">at the end</p>
+<p class="prose">The session runs in sulky again, with what you decided in the native CLI in its conversation. Nothing is lost, and nothing was sent to it in between.</p>
 <ul class="know prose c-dim" style="max-width: 760px; padding-left: 20px; margin: 0;">
 <li>While a session is handed off, sulky sends it nothing; its pane says <span class="code c-ink">R takes it back into sulky</span>.</li>
 <li>Each harness resumes its own way: <span class="code">claude --resume</span>, <span class="code">opencode --session</span>, <span class="code">codex resume</span>, <span class="code">agy --conversation</span>.</li>
 </ul>
+</div>
+</div>
 </section>
 
-<section class="wrap sect" style="--pt: 48px; --pb: 120px; --gap: 32px; display: flex; flex-direction: column;">
+<section id="restart" class="wrap sect" style="--pt: 48px; --pb: 120px; --gap: 32px; display: flex; flex-direction: column;">
 <hr class="hr-strong">
 <div style="display: flex; flex-wrap: wrap; gap: 24px 64px; justify-content: space-between;">
 <h2 class="disp h2" style="max-width: 600px;">the daemon restarts, the agents don't</h2>
 <p class="prose" style="max-width: 560px;">An update replaces the daemon in the middle of the afternoon. Every agent keeps its process, because its shim owns it, and keeps writing its log.</p>
 </div>
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<p class="lbl">the steps</p>
+<ol class="how">
+<li><span class="c-dim mono">$</span><span class="v">update the CLI</span><span class="cli c-dim">brew upgrade sulky</span></li>
+<li><span class="c-dim mono">$</span><span class="v">install again: the daemon runs the new binary</span><span class="cli c-dim">sulky install</span></li>
+<li><span class="c-dim mono">$</span><span class="v">what asked meanwhile is waiting for you</span><span class="cli c-dim">sulky inbox</span></li>
+<li><span class="c-dim mono">$</span><span class="v">sessions still on an older shim are listed</span><span class="cli c-dim">sulky doctor</span></li>
+</ol>
+</div>
+<p class="small c-dim" style="margin: 0;">The Mac app updates itself and restarts the daemon with it; sulky › Restart Daemon does it by hand.</p>
 <div style="overflow-x: auto;">
 <div class="lanes">
 <div class="lane">
@@ -207,6 +305,32 @@
 <div class="axis"><span><br></span><div class="ticks"><span style="left: 0%;">15:00</span><span style="left: 42%;">15:04</span><span style="left: 52%;">15:05</span><span style="left: 97%;">now</span></div></div>
 </div>
 </div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr)); gap: 32px 64px; align-items: start;">
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<p class="lbl">the screen at the key moment</p>
+<div class="term screen"><div class="pad">
+<div class="ln b">Needs you</div>
+<div class="sel">
+<div class="ln" style="display: flex;"><span style="flex: 1;">APPROVAL     Coupon tests · shop</span><span>3m</span></div>
+<div class="ln">             ⏸ Run npm test -- --watch=false</div>
+</div>
+<div class="ln"> </div>
+<div class="ln b">Projects</div>
+<div class="ln c-sig">▼ shop  1 approval · 2 running</div>
+<div class="ln" style="display: flex;"><span style="width: 30ch;">  Round tax per order</span><span class="c-green" style="flex: 1;">running</span><span class="c-dim">38m</span></div>
+<div class="ln" style="display: flex;"><span style="width: 30ch;">  Coupon tests</span><span class="c-sig" style="flex: 1;">approval</span><span class="c-dim">3m</span></div>
+<div class="ln" style="display: flex;"><span style="width: 30ch;">  Coupon docs</span><span class="c-green" style="flex: 1;">running</span><span class="c-dim">5m</span></div>
+<div class="rule"></div>
+<div class="ln"><span class="b">a</span> <span class="c-dim">allow ·</span> <span class="b">A</span> <span class="c-dim">always ·</span> <span class="b">x</span> <span class="c-dim">deny ·</span> <span class="b">p</span> <span class="c-dim">prompt</span></div>
+</div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px;">
+<p class="lbl">at the end</p>
+<p class="prose">The same agents, still working, with their logs unbroken. The question that came during the update waits in your inbox, and the new daemon rebuilt its state from the logs.</p>
 <p class="prose c-dim" style="max-width: 760px;">The shim protocol, the event log and the API only grow, so a newer daemon reattaches the shims an older one started. Without any daemon, nobody answers an agent's approvals, so they wait in its shim.</p>
+</div>
+</div>
 </section>
+
+</div>
 {{ end }}

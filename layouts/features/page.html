@@ -1,0 +1,235 @@
+{{ define "main" }}
+<div data-pagefind-body>
+
+<section class="wrap sect hero" style="--pt: 72px; --pb: 40px; --gap: 28px; display: flex; flex-direction: column;">
+<h1 class="disp h1" style="max-width: 980px;">what sulky does</h1>
+<p class="lead" style="max-width: 760px;">sulky runs your coding agents and shows every action as the key that does it. Below: what the keys do, what keeps the agents running, three ways in, and what changes for an agent that runs under sulky.</p>
+<nav aria-label="On this page" style="display: flex; flex-direction: column; gap: 14px; padding-top: 8px;">
+<p class="small c-dim" style="margin: 0;">on this page</p>
+<ol class="on">
+<li><a href="#new-workspace"><span class="n">1</span><span class="t">new workspace</span></a></li>
+<li><a href="#diff"><span class="n">2</span><span class="t">every turn, its own diff</span></a></li>
+<li><a href="#handoff"><span class="n">3</span><span class="t">hand off, reclaim</span></a></li>
+<li><a href="#planner"><span class="n">4</span><span class="t">agents that hand work to agents</span></a></li>
+<li><a href="#commit"><span class="n">5</span><span class="t">commit, pull request</span></a></li>
+<li><a href="#subagents"><span class="n">6</span><span class="t">subagents you can see</span></a></li>
+<li><a href="#money"><span class="n">7</span><span class="t">money stays visible</span></a></li>
+<li><a href="#sessions"><span class="n">8</span><span class="t">the agents keep running when sulky doesn't</span></a></li>
+<li><a href="#interfaces"><span class="n">9</span><span class="t">one daemon, three ways in</span></a></li>
+<li><a href="#compare"><span class="n">10</span><span class="t">an agent on its own, and under sulky</span></a></li>
+</ol>
+</nav>
+</section>
+
+<section id="keys" class="wrap sect" style="--pt: 72px; --pb: 72px; --gap: 48px; display: flex; flex-direction: column;">
+<hr class="hr-strong">
+<div style="display: flex; flex-wrap: wrap; gap: 24px 64px; justify-content: space-between;">
+<h2 class="disp h2" style="max-width: 560px;">every action is a key</h2>
+<p class="prose intro" style="max-width: 600px;">sulky shows what you can do as the key that does it, then the verb. The same keys work in the terminal UI and as single keys in the Mac app; the CLI has a command for each.</p>
+</div>
+
+<div style="display: flex; flex-direction: column;">
+
+<article id="new-workspace" class="feat" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));">
+<div style="display: flex; flex-direction: column; gap: 18px;">
+<div style="display: flex; align-items: center; gap: 18px;"><span class="key lg">N</span><h3 class="disp h3">new workspace</h3></div>
+<p class="prose">A worktree per task. A project can hold several repos; a workspace gets a worktree in each, on the branch <span class="code">sulky/&lt;name&gt;</span>, with its own block of ports, its terminals and your setup script. It can also work on an existing branch, or straight in the project folder.</p>
+<p class="small c-dim" style="margin: 0;"><span class="code">sulky ws new shop -p "Add a coupon endpoint"</span></p>
+</div>
+<div class="term screen"><div class="pad">
+<div class="ln"><span class="b">new workspace</span>   shop <span class="c-dim">← →</span></div>
+<div class="ln"><span class="c-dim">place</span>  new branch from main <span class="c-dim">  tab</span></div>
+<div class="ln"> </div>
+<div class="ln"><span class="c-cyan b">»</span> Add a coupon endpoint with per-user limits</div>
+<div class="ln"> </div>
+<div class="ln c-dim">sulky/add-a-coupon-endpoint in site and api</div>
+<div class="ln c-dim">setup: npm ci · ports 20040–20049 · copies .env</div>
+<div class="rule"></div>
+<div class="ln"><span class="b">enter</span> <span class="c-dim">create ·</span> <span class="b">tab</span> <span class="c-dim">place ·</span> <span class="b">esc</span> <span class="c-dim">cancel</span></div>
+</div></div>
+</article>
+
+<article id="diff" class="feat" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));">
+<div style="display: flex; flex-direction: column; gap: 18px;">
+<div style="display: flex; align-items: center; gap: 18px;"><span class="key lg">d</span><h3 class="disp h3">every turn, its own diff</h3></div>
+<p class="prose">sulky snapshots the files where each turn ends. The diff opens on a turn rail: all turns, each turn that changed files, then the branch against its base. Each hunk names the turn that wrote it, so you review what the agent did, not a pile of changes.</p>
+<p class="prose">Went the wrong way? <span class="key sm">z</span> rewinds to before an earlier prompt: the conversation, the files, or both. What the files hold now moves to a workspace of its own.</p>
+</div>
+{{ partial "motion.html" (dict "page" . "kind" "diff" "ch" 293 "last" "patch"
+  "label" "The turn rail of the diff on turn 3, Round VAT per order, and that turn's own patch in src/cart/round.ts."
+  "frames" (slice
+    (dict "t" 0 "s" "session" "keys" (slice (dict "k" "d" "l" "diff" "down" true)))
+    (dict "t" 250 "s" "open" "keys" (slice (dict "k" "t" "l" "next turn")))
+    (dict "t" 1100 "s" "rail" "keys" (slice (dict "k" "t" "l" "next turn" "down" true) (dict "k" "t" "down" true)))
+    (dict "t" 1300 "s" "patch")
+  )) }}
+</article>
+
+<article id="handoff" class="feat" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));">
+<div style="display: flex; flex-direction: column; gap: 18px;">
+<div style="display: flex; align-items: center; gap: 12px;"><span class="key lg">H</span><span class="key lg">R</span><h3 class="disp h3" style="margin-left: 6px;">hand off, reclaim</h3></div>
+<p class="prose">Some things only the native CLI does, like Claude's questions with choices. <span class="key sm">H</span> hands the session to the harness's own command line and shows the command that continues it. <span class="key sm">R</span> takes it back later, conversation and all.</p>
+</div>
+{{ partial "motion.html" (dict "page" . "kind" "hand" "ch" 210 "last" "off"
+  "label" "The workspace Fix login redirect after the hand-off: handed off, with the command that continues it, claude --resume, and R to take it back."
+  "frames" (slice
+    (dict "t" 0 "s" "ready" "keys" (slice (dict "k" "H" "l" "hand off" "down" true)))
+    (dict "t" 120 "s" "ask")
+    (dict "t" 1000 "s" "yes" "keys" (slice (dict "k" "y" "l" "yes" "down" true)))
+    (dict "t" 1200 "s" "off")
+  )) }}
+</article>
+
+<article id="planner" class="feat" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));">
+<div style="display: flex; flex-direction: column; gap: 18px;">
+<div style="display: flex; align-items: center; gap: 18px;"><span class="key lg">y</span><h3 class="disp h3">agents that hand work to agents</h3></div>
+<p class="prose">A planning agent on an expensive model can split the work and propose workspaces on other harnesses and models. Each proposal waits in your inbox with its agent, model and prompt. <span class="key sm">y</span> starts it, <span class="key sm">m</span> changes the agent first, <span class="key sm">x</span> declines with a reason. The planner then prompts its workspaces, waits for them and reads their answers.</p>
+</div>
+<div class="term screen"><div class="pad">
+<div class="ln" style="display: flex;"><span style="flex: 1;"><span class="b">PROPOSED    </span> Coupon tests <span class="c-dim">· shop</span></span><span class="c-dim">1m</span></div>
+<div class="ln c-dim">             new workspace on OpenCode · Sonnet 5.5:</div>
+<div class="ln c-dim">             Write tests for the coupon limits in api/</div>
+<div class="ln" style="display: flex;"><span style="flex: 1;"><span class="b">PROPOSED    </span> Coupon docs <span class="c-dim">· shop</span></span><span class="c-dim">1m</span></div>
+<div class="ln c-dim">             new workspace on Codex · gpt-5.5-codex:</div>
+<div class="ln c-dim">             Document the coupon endpoint in docs/api.md</div>
+<div class="rule"></div>
+<div class="ln"><span class="b">y</span> <span class="c-dim">start ·</span> <span class="b">m</span> <span class="c-dim">agent and model ·</span> <span class="b">x</span> <span class="c-dim">decline</span></div>
+</div></div>
+</article>
+
+<article id="commit" class="feat" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));">
+<div style="display: flex; flex-direction: column; gap: 18px;">
+<div style="display: flex; align-items: center; gap: 12px;"><span class="key lg">C</span><span class="key lg">P</span><h3 class="disp h3" style="margin-left: 6px;">commit, pull request</h3></div>
+<p class="prose"><span class="key sm">C</span> commits a workspace with an Assisted-by line for each agent that worked in it; files from <span class="code">copy_files</span>, such as <span class="code">.env</span>, never go in. <span class="key sm">P</span> pushes and opens one pull request per repo on GitHub, GitLab or Forgejo, through their APIs. sulky warns when two workspaces change the same files, and cleans up once the work landed.</p>
+</div>
+<div class="term screen"><div class="pad">
+<div class="ln"><span class="b">commit</span>  3 files <span class="c-dim">· leaves out .env</span></div>
+<div class="ln c-dim">        Assisted-by: Claude Opus 5.5</div>
+<div class="ln c-dim">        Assisted-by: Codex gpt-5.5-codex</div>
+<div class="ln"> </div>
+<div class="ln"><span class="c-green">✓</span> committed: Round VAT per order (shop/round-tax)</div>
+<div class="ln"><span class="c-green">✓</span> pushed sulky/round-tax · PR #57 open</div>
+<div class="ln"><span class="c-yellow">⚠ overlaps</span> Coupon endpoint: src/cart/round.ts</div>
+<div class="rule"></div>
+<div class="ln c-dim">landed in PR #57 – w cleans up</div>
+</div></div>
+</article>
+
+<article id="subagents" class="feat" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));">
+<div style="display: flex; flex-direction: column; gap: 18px;">
+<div style="display: flex; align-items: center; gap: 18px;"><span class="key lg">v</span><h3 class="disp h3">subagents you can see</h3></div>
+<p class="prose">A subagent is a node on the transcript's trail, with its task, its calls and, once done, its report. <span class="key sm">v</span> lists them; <span class="key sm">t</span> draws the turn as a timeline, so you see which one waits for you and which went quiet. Where the harness allows it, <span class="key sm">x</span> stops one alone and the agent goes on.</p>
+</div>
+<div class="term screen"><div class="pad">
+<div class="ln"><span class="b">turn 4</span> <span class="c-dim">· 2m 48s so far</span></div>
+<div class="rule"></div>
+<div class="ln">agent        <span class="c-dim">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>│</div>
+<div class="ln">call sites    <span class="c-dim">━━━━━━━━━━━━━</span>○</div>
+<div class="ln">tax tests         <span class="c-dim">━━━━━━━</span><span class="c-sig b">◆</span><span class="c-dim">━━━━━━━</span><span class="c-yellow">┄┄┄┄┄┄┄┄┄</span>│</div>
+<div class="ln">docs pass            <span class="c-dim">━━━━━━━━━</span><span class="c-red">✕</span></div>
+<div class="ln c-dim">             0:00      0:30      1:00      1:30</div>
+<div class="rule"></div>
+<div class="ln c-dim"><span class="c-sig">◆</span> asked you · <span class="c-yellow">┄</span> quiet · ○ ended · <span class="c-red">✕</span> failed · <span class="c-ink">│</span> now</div>
+</div></div>
+</article>
+
+<article id="money" class="feat" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));">
+<div style="display: flex; flex-direction: column; gap: 18px;">
+<div style="display: flex; align-items: center; gap: 18px;"><span class="key lg">m</span><h3 class="disp h3">money stays visible</h3></div>
+<p class="prose">Every workspace says how its agent bills: subscription, API key or provider. Sessions on an API key show their cost wherever the agent is named. The plan windows of every account sit in one line, and API keys live only in the macOS keychain.</p>
+</div>
+<div class="term screen"><div class="pad">
+<div class="ln">Round tax per order    <span class="c-dim">Claude Code · Opus 5.5 · subscription</span></div>
+<div class="ln">Coupon tests           <span class="c-dim">Claude Code · Sonnet 5.5 ·</span> <span class="c-yellow">API key $4.37</span></div>
+<div class="ln">Coupon docs            <span class="c-dim">Codex · gpt-5.5-codex · subscription</span></div>
+<div class="rule"></div>
+<div class="ln c-dim">Claude 5h 62% · 7d 31% · Opus 7d 81%   Codex 5h 34% · 7d 12%</div>
+</div></div>
+</article>
+
+</div>
+</section>
+
+<section id="sessions" class="wrap sect" style="--pt: 72px; --pb: 72px; --gap: 48px 64px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr));  align-items: start;">
+<div style="grid-column: 1 / -1;"><hr class="hr-strong"></div>
+<div style="display: flex; flex-direction: column; gap: 24px;">
+<h2 class="disp h2">the agents keep running when sulky doesn't</h2>
+<p class="prose intro">Each session runs in a small shim process that owns the agent's input and output and writes every message to its <span class="code">events.jsonl</span>. Restart the daemon, upgrade it, or let it crash: the agents keep working, and the new daemon reattaches and rebuilds its state from the logs.</p>
+<p class="prose c-dim">Terminals and dev servers run in shims of their own, so they survive it too. Nothing lives only in memory that the logs can't rebuild.</p>
+</div>
+<div class="term" role="img" aria-label="Clients talk to the daemon over a Unix socket; the daemon talks to one shim per session; each shim runs one agent over ACP and writes events.jsonl."><div class="pad" style="padding: 24px;">
+<div class="ln">  sulky ui       sulky CLI       sulky.app</div>
+<div class="ln c-dim">      └──────────────┼──────────────┘</div>
+<div class="ln c-dim">                     │  JSON-RPC over run/sulky.sock</div>
+<div class="ln c-dim">              ┌──────┴──────┐</div>
+<div class="ln"><span class="c-dim">              │</span>    <span class="b">daemon</span>   <span class="c-dim">│</span>  <span class="c-dim">restarts, upgrades</span></div>
+<div class="ln c-dim">              └──────┬──────┘</div>
+<div class="ln c-dim">       ┌─────────────┼─────────────┐</div>
+<div class="ln">     shim          shim          shim      <span class="c-dim">keep running</span></div>
+<div class="ln c-dim">       │             │             │       ACP over stdio</div>
+<div class="ln">  Claude Code      Codex       OpenCode</div>
+<div class="ln c-dim">  events.jsonl  events.jsonl  events.jsonl</div>
+</div></div>
+</section>
+
+<section id="interfaces" class="wrap sect" style="--pt: 72px; --pb: 72px; --gap: 48px; display: flex; flex-direction: column;">
+<hr class="hr-strong">
+<div style="display: flex; flex-wrap: wrap; gap: 24px 64px; justify-content: space-between;">
+<h2 class="disp h2" style="max-width: 560px;">one daemon, three ways in</h2>
+<p class="prose intro" style="max-width: 600px;">Every interface is a client of the same API on a Unix socket; there is no TCP port. Close one, open another, and nothing is lost.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 48px;">
+<div style="display: flex; flex-direction: column; gap: 14px;">
+<h3 class="disp h3">terminal UI</h3>
+<p class="small mono c-dim" style="margin: 0;">sulky ui</p>
+<p class="prose">Inbox, Board, Git and Activity in any terminal, over SSH as well. Every action is a key, and <span class="key sm">?</span> lays them all over the screen.</p>
+<a href="/docs/tui/" class="link brand small">terminal UI docs</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px;">
+<h3 class="disp h3">command line</h3>
+<p class="small mono c-dim" style="margin: 0;">sulky inbox --watch</p>
+<p class="prose">Every action as a command, <span class="code">--json</span> where it lists things, completion for bash, zsh and fish. Scripts use it, and so can agents.</p>
+<a href="/docs/cli/" class="link brand small">command reference</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px;">
+<h3 class="disp h3">mac app</h3>
+<p class="small mono c-dim" style="margin: 0;">sulky.app</p>
+<p class="prose">Native, for macOS 26 on Apple silicon. Notifications you can answer in place, a diff window per turn, a menu bar count of what waits. It also connects to a daemon on another machine over SSH.</p>
+<a href="/docs/app/" class="link brand small">mac app docs</a>
+</div>
+</div>
+<div class="shot" style="width: 100%; max-width: 920px; aspect-ratio: 16 / 9; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--dim); font-size: 14px;">Screenshot of the Mac app</div>
+<p class="prose c-dim" style="max-width: 760px;">On Linux, the daemon, the CLI and the terminal UI run headless as a systemd user unit. You reach them over SSH, notifications go out through ntfy, and the Mac app can connect to them too.</p>
+</section>
+
+<section id="compare" class="wrap sect" style="--pt: 72px; --pb: 72px; --gap: 40px; display: flex; flex-direction: column;">
+<hr class="hr-strong">
+<div style="display: flex; flex-wrap: wrap; gap: 24px 64px; justify-content: space-between;">
+<h2 class="disp h2" style="max-width: 560px;">same agents, one cockpit</h2>
+<p class="prose intro" style="max-width: 600px;">sulky doesn't replace Claude Code or Codex. It runs them through the Agent Client Protocol, unchanged, with your logins and your models, and adds what a single session in a terminal tab doesn't have.</p>
+</div>
+<div class="cmp-table" style="overflow-x: auto;">
+<table class="tbl cmp" style="min-width: 760px;">
+<thead>
+<tr><th scope="col" style="width: 18%;"><br></th><th scope="col" style="width: 32%;">an agent on its own</th><th scope="col" style="width: 50%;" class="c-ink">the same agent under sulky</th></tr>
+</thead>
+<tbody>
+{{ range .Params.compare }}
+<tr><th scope="row">{{ .what }}</th><td class="c-dim">{{ .alone | safeHTML }}</td><td>{{ .sulky | safeHTML }}</td></tr>
+{{ end }}
+</tbody>
+</table>
+</div>
+<div class="cmp-cards">
+{{ range .Params.compare }}
+<div class="cmpr">
+<h3>{{ .what }}</h3>
+<div class="row"><span class="w">on its own</span><p class="c-dim">{{ .alone | safeHTML }}</p></div>
+<div class="row"><span class="w">under sulky</span><p>{{ .sulky | safeHTML }}</p></div>
+</div>
+{{ end }}
+</div>
+</section>
+
+</div>
+{{ end }}

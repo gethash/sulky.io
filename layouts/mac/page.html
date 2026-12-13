@@ -1,0 +1,152 @@
+{{- /* src: docs/guide/app.md (The window, Approving and answering, Reviewing changes, Usage, Settings › Approvals, Dictation); docs/reference/app-keys.md (every shortcut); docs/guide/getting-started.md § The Mac app (macOS 26, Developer ID, notarized, first start, Update); macos/Sulky/System/GlobalHotKey.swift, Notifier.swift, Dictation.swift; macos/Sulky/Views/MenuBarContent.swift */ -}}
+{{ define "main" }}
+<div data-pagefind-body>
+
+<section class="wrap sect hero" style="--pt: 72px; --pb: 40px; --gap: 28px; display: flex; flex-direction: column;">
+<h1 class="disp h1" style="max-width: 980px;">sulky for the Mac</h1>
+<p class="lead" style="max-width: 760px;">The same inbox and the same agents as the terminal UI, in a native window. Answer from the keyboard, from a notification or from the menu bar.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px;">
+<a class="btn btn-icon" href="/download/"><img src="/img/app-icon-64.png" width="28" height="28" alt="">download for mac</a>
+<span class="small c-dim">macOS 26 on Apple silicon</span>
+</div>
+<figure class="mfig">
+<img class="mshot" src="/img/mac/hero.webp" width="1080" height="677" alt="sulky's main window: the inbox with an approval selected, its card above the composer and the changed files on the right" fetchpriority="high">
+<figcaption class="small c-dim">The main window. <span class="key sm">a</span> allows the selected approval once.</figcaption>
+</figure>
+</section>
+
+<section id="window" class="wrap sect" style="--pt: 48px; --pb: 24px; --gap: 24px; display: flex; flex-direction: column;">
+<hr class="hr-strong">
+<div style="display: flex; flex-wrap: wrap; gap: 24px 64px; justify-content: space-between;">
+<h2 class="disp h2" style="max-width: 560px;">in the window</h2>
+<p class="prose intro" style="max-width: 600px;">Projects on the left, the workspace in the middle, its files on the right. Single keys work while a list, a card or the transcript has focus, never in a text field.</p>
+</div>
+
+<article id="inbox" class="mrow rev">
+<div class="txt">
+<h3 class="disp h3">inbox and approvals</h3>
+<p class="prose">Everything that waits for you, across every project: approvals, questions, failed setups, rate limits and stalled agents. An approval is answered with one key, from the list or from the card in its workspace.</p>
+<div class="kk"><span class="ki"><span class="key">⌘1</span>inbox</span><span class="ki"><span class="key">a</span>allow once</span><span class="ki"><span class="key">A</span>always allow</span><span class="ki"><span class="key">x</span>deny</span></div>
+</div>
+<figure class="mfig">
+<img class="mshot" src="/img/mac/inbox.webp" width="272" height="544" alt="The sidebar: Needs you lists an approval, a failed setup, a rate limit, a stalled agent and a question; the projects follow, and the plan limits sit at the foot" loading="lazy">
+<figcaption class="small c-dim">The sidebar. <span class="key sm">⌘1</span> shows the Inbox.</figcaption>
+</figure>
+</article>
+
+<article id="workspace" class="mrow">
+<div class="txt">
+<h3 class="disp h3">a workspace</h3>
+<p class="prose">The agent's transcript: what it read and edited, and its subagents. An approval stands as a card above the composer. While a turn runs, ↩ queues your next prompt; <span class="key sm">⌘↩</span> interrupts the turn and sends it. <span class="code">@</span> lists the workspace's files, <span class="code">!</span> runs a line in a terminal of its own.</p>
+<div class="kk"><span class="ki"><span class="key">a</span>allow once</span><span class="ki"><span class="key">A</span>always allow</span><span class="ki"><span class="key">x</span>deny</span></div>
+</div>
+<figure class="mfig">
+<img class="mshot" src="/img/mac/workspace.webp" width="628" height="669" alt="A workspace's transcript: a read, a subagent with its result, two edits, a to-do list, and an approval card for npm test above the composer" loading="lazy">
+<figcaption class="small c-dim">The card above the composer takes <span class="key sm">a</span>, <span class="key sm">A</span> and <span class="key sm">x</span>.</figcaption>
+</figure>
+</article>
+
+<article id="diff" class="mrow wide">
+<div class="txt">
+<h3 class="disp h3">the diff window</h3>
+<p class="prose">The turns above the files. Compare the last turn, all turns of the run, the branch or the uncommitted changes. Each hunk names the turn that wrote it. Comments on lines go to the agent as one prompt.</p>
+<div class="kk"><span class="ki"><span class="key">⌘D</span>diff window</span><span class="ki"><span class="key">⌥⌘U</span>unified</span><span class="ki"><span class="key">⌥⌘S</span>split</span></div>
+</div>
+<figure class="mfig">
+<img class="mshot" src="/img/mac/diff.webp" width="1080" height="292" alt="The Diff window for Round tax per order: the turns list, Changed and All Files, the scopes Last turn, All turns, Branch and Uncommitted, and one hunk of src/cart/round.ts" loading="lazy">
+<figcaption class="small c-dim"><span class="key sm">⌘D</span> opens it; Unified | Split in its toolbar.</figcaption>
+</figure>
+</article>
+
+<article id="usage" class="mrow wide">
+<div class="txt">
+<h3 class="disp h3">usage</h3>
+<p class="prose">The plan windows of every account, as Claude Code reports them and as the daemon polls Codex and Antigravity, each with a pace chart against even use. Below them, where the tokens went, by project and by model.</p>
+<div class="kk"><span class="ki"><span class="key">⌘5</span>usage</span></div>
+</div>
+<figure class="mfig">
+<img class="mshot" src="/img/mac/usage.webp" width="1080" height="281" alt="The Usage window's Claude Code row: the 5-hour window at 62% and the week at 31%, each as a chart against even use" loading="lazy">
+<figcaption class="small c-dim"><span class="key sm">⌘5</span> opens Usage.</figcaption>
+</figure>
+</article>
+</section>
+
+<section id="around" class="wrap sect" style="--pt: 48px; --pb: 24px; --gap: 24px; display: flex; flex-direction: column;">
+<hr class="hr-strong">
+<div style="display: flex; flex-wrap: wrap; gap: 24px 64px; justify-content: space-between;">
+<h2 class="disp h2" style="max-width: 560px;">around the window</h2>
+<p class="prose intro" style="max-width: 600px;">While the app runs, what needs you reaches you without the window: in the menu bar, from a shortcut, in a notification.</p>
+</div>
+
+<article id="menubar" class="mrow rev">
+<div class="txt">
+<h3 class="disp h3">the menu bar</h3>
+<p class="prose">A small tile of the app icon shows how many things wait. Its five dots fill, one per full 20 %, with the plan window that is tightest. Its menu lists the plan windows of each account and answers approvals too.</p>
+<div class="kk"><span class="ki"><span class="key">⌘O</span>open sulky</span><span class="ki"><span class="key">⌘5</span>usage</span><span class="ki c-dim">in the menu</span></div>
+</div>
+<figure class="mfig">
+<img class="mshot" src="/img/mac/menubar.webp" width="360" height="698" alt="The menu bar item's menu: five items that need you, one with Allow Once; the Claude Code and Codex plan windows; Open sulky, Usage, Open TUI in Terminal, Open Log and Quit" loading="lazy">
+<figcaption class="small c-dim">Click the item in the menu bar.</figcaption>
+</figure>
+</article>
+
+<div class="trio">
+<article id="hotkey" class="mcard">
+<h3 class="disp h3">one hotkey, from any app</h3>
+<p class="prose">Opens the main window on the next waiting item, whatever app you are in. Settings › Keyboard changes the shortcut or turns it off. In the window, <span class="key sm">⌘J</span> goes to the next waiting item.</p>
+<div class="kk"><span class="ki"><span class="key">⌃⌥⌘N</span>next waiting</span></div>
+</article>
+<article id="notifications" class="mcard">
+<h3 class="disp h3">notifications you can answer</h3>
+<p class="prose">An approval's notification carries Allow Once and Deny, the other choices under Options; a question carries Reply. On the hour, or when you come back, one summary of what finished without you.</p>
+<div class="kk"><span class="ki c-dim">Settings › Notifications</span></div>
+</article>
+<article id="dictation" class="mcard">
+<h3 class="disp h3">dictation</h3>
+<p class="prose">Speech becomes text in the composer, on this Mac; no audio leaves it. macOS asks for the microphone on first use.</p>
+<div class="kk"><span class="ki"><span class="key">⇧⌘D</span>dictate</span></div>
+</article>
+</div>
+</section>
+
+<section id="rules" class="wrap sect" style="--pt: 48px; --pb: 24px; --gap: 24px; display: flex; flex-direction: column;">
+<hr class="hr-strong">
+<article class="mrow wide" style="border-top: 0; padding-top: 0;">
+<div class="txt">
+<h2 class="disp h2">approval rules</h2>
+<p class="prose" style="max-width: 720px;">A rule has a kind, a command or path pattern, and an action: allow, deny or ask. The first matching rule wins; without a match sulky asks you. Test a command shows the rule that matched and what the mode after the rules does with it. An allow does not cover chained commands unless the rule sets <span class="code">allow_compound</span>. The rules are <span class="code">[[project.&lt;id&gt;.policy]]</span> blocks in <span class="code">config.toml</span>.</p>
+<div class="kk"><span class="ki"><span class="key">⌘,</span>settings</span><span class="ki c-dim">then Approvals</span></div>
+</div>
+<figure class="mfig">
+<img class="mshot" src="/img/mac/settings.webp" width="800" height="409" alt="Settings, Approvals tab, for the project shop: four rules (read allow, lint allow, no destructive commands deny, make allow), a Test a command field and Mode after the rules set to Ask" loading="lazy">
+<figcaption class="small c-dim"><span class="key sm">⌘,</span> opens Settings; the Approvals tab.</figcaption>
+</figure>
+</article>
+</section>
+
+<section id="native" class="wrap sect" style="--pt: 48px; --pb: 96px; --gap: 32px; display: flex; flex-direction: column;">
+<hr class="hr-strong">
+<div style="display: flex; flex-wrap: wrap; gap: 24px 64px; justify-content: space-between;">
+<h2 class="disp h2" style="max-width: 560px;">what the app is</h2>
+<p class="prose intro" style="max-width: 600px;">What it is built with, what it runs on and how it updates.</p>
+</div>
+<div class="tbl-wrap">
+<table class="tbl facts">
+<tbody>
+<tr><th scope="row">built with</th><td>SwiftUI, a native app, not a web view.</td></tr>
+<tr><th scope="row">runs on</th><td>macOS 26 (Tahoe) or later, on Apple silicon.</td></tr>
+<tr><th scope="row">signed</th><td>With a Developer ID, and notarized by Apple.</td></tr>
+<tr><th scope="row">updates</th><td>Sparkle. The app checks once a day and asks before it installs. Updates come from the latest GitHub release, signed with sulky's EdDSA key.</td></tr>
+<tr><th scope="row">the daemon and the CLI</th><td>The app brings both. The first start registers the daemon as a login item and offers to link the command line into <span class="code">/usr/local/bin</span>. Quitting the app leaves the daemon, and the agents, running.</td></tr>
+<tr><th scope="row">languages</th><td>English and German, including what the daemon says.</td></tr>
+</tbody>
+</table>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px;">
+<a class="btn btn-icon" href="/download/"><img src="/img/app-icon-64.png" width="28" height="28" alt="" loading="lazy">download for mac</a>
+<span class="small c-dim">macOS 26 on Apple silicon</span>
+</div>
+</section>
+
+</div>
+{{ end }}
