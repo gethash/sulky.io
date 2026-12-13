@@ -160,7 +160,7 @@ body { margin: 0; }
 .menu-btn { display: none; }
 .menu-foot { display: none; }
 
-/* ---- docs header: docs, impressum, privacy --------------------------------
+/* ---- docs header: docs, imprint, privacy ----------------------------------
    The site header above, then one row in the same frame: the page label and the
    search field. */
 .sub-in {
@@ -279,10 +279,10 @@ body { margin: 0; }
 .page-404 .sk label.s404, .page-404 label.s404 { display: flex; align-items: center; gap: 10px; max-width: 420px; border: 1px solid var(--dim); border-radius: 7px; padding: 0 10px; min-height: 44px; }
 .page-404 label.s404 input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 15px; color: var(--ink); outline: none; }
 
-/* ---- impressum, privacy --------------------------------------------------- */
-.page-impressum .doc h2, .page-privacy .doc h2 { font-family: var(--brand); font-weight: 800; letter-spacing: -0.02em; font-size: 22px; line-height: 1.25; margin: 0; }
-.page-impressum .doc p, .page-privacy .doc p { margin: 0; }
-.page-impressum .doc address { font-style: normal; line-height: 1.7; }
+/* ---- imprint, privacy ----------------------------------------------------- */
+.page-imprint .doc h2, .page-privacy .doc h2 { font-family: var(--brand); font-weight: 800; letter-spacing: -0.02em; font-size: 22px; line-height: 1.25; margin: 0; }
+.page-imprint .doc p, .page-privacy .doc p { margin: 0; }
+.page-imprint .doc address { font-style: normal; line-height: 1.7; }
 .page-privacy .doc ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 .page-privacy .defs { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 0; margin: 0; }
 .page-privacy .defs dt, .page-privacy .defs dd { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--border); }

@@ -3,7 +3,7 @@ docs and legal pages and the 404; motion.js on a page with a [data-motion] crop 
 motion.html partial says so in the page's store; main renders before this partial). */ -}}
 {{ $site := resources.Get "js/site.js" | minify | fingerprint -}}
 <script src="{{ $site.RelPermalink }}" integrity="{{ $site.Data.Integrity }}" defer></script>
-{{ if or (in (slice "docs" "impressum" "privacy") (partial "pagekey.html" .)) (eq .Kind "404") }}{{ with resources.Get "js/search.js" }}{{ $s := . | minify | fingerprint -}}
+{{ if or (in (slice "docs" "imprint" "privacy") (partial "pagekey.html" .)) (eq .Kind "404") }}{{ with resources.Get "js/search.js" }}{{ $s := . | minify | fingerprint -}}
 <script src="{{ $s.RelPermalink }}" integrity="{{ $s.Data.Integrity }}" defer></script>
 {{ end }}{{ end -}}
 {{ if .Store.Get "motion" }}{{ with resources.Get "js/motion.js" }}{{ $m := . | minify | fingerprint -}}
