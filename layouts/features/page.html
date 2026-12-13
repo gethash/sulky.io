@@ -58,10 +58,12 @@
 {{ partial "motion.html" (dict "page" . "kind" "diff" "ch" 293 "last" "patch"
   "label" "The turn rail of the diff on turn 3, Round VAT per order, and that turn's own patch in src/cart/round.ts."
   "frames" (slice
-    (dict "t" 0 "s" "session" "keys" (slice (dict "k" "d" "l" "diff" "down" true)))
-    (dict "t" 250 "s" "open" "keys" (slice (dict "k" "t" "l" "next turn")))
-    (dict "t" 1100 "s" "rail" "keys" (slice (dict "k" "t" "l" "next turn" "down" true) (dict "k" "t" "down" true)))
-    (dict "t" 1300 "s" "patch")
+    (dict "t" 0 "s" "session" "keys" (slice (dict "k" "d" "l" "diff")))
+    (dict "t" 1300 "s" "session" "keys" (slice (dict "k" "d" "l" "diff" "down" true)))
+    (dict "t" 1900 "s" "open" "keys" (slice (dict "k" "t") (dict "k" "t" "l" "next turn, twice")))
+    (dict "t" 3600 "s" "open" "keys" (slice (dict "k" "t" "down" true) (dict "k" "t" "l" "next turn, twice")))
+    (dict "t" 4000 "s" "rail" "keys" (slice (dict "k" "t" "down" true) (dict "k" "t" "l" "next turn, twice" "down" true)))
+    (dict "t" 5400 "s" "patch")
   )) }}
 </article>
 
@@ -73,10 +75,11 @@
 {{ partial "motion.html" (dict "page" . "kind" "hand" "ch" 210 "last" "off"
   "label" "The workspace Fix login redirect after the hand-off: handed off, with the command that continues it, claude --resume, and R to take it back."
   "frames" (slice
-    (dict "t" 0 "s" "ready" "keys" (slice (dict "k" "H" "l" "hand off" "down" true)))
-    (dict "t" 120 "s" "ask")
-    (dict "t" 1000 "s" "yes" "keys" (slice (dict "k" "y" "l" "yes" "down" true)))
-    (dict "t" 1200 "s" "off")
+    (dict "t" 0 "s" "ready" "keys" (slice (dict "k" "H" "l" "hand off")))
+    (dict "t" 1300 "s" "ready" "keys" (slice (dict "k" "H" "l" "hand off" "down" true)))
+    (dict "t" 1900 "s" "ask" "keys" (slice (dict "k" "y" "l" "yes")))
+    (dict "t" 3900 "s" "yes" "keys" (slice (dict "k" "y" "l" "yes" "down" true)))
+    (dict "t" 4500 "s" "off")
   )) }}
 </article>
 

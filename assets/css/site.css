@@ -90,6 +90,20 @@ button.key:active { border-bottom-width: 1px; transform: translateY(2px); }
 }
 .sk a.btn { color: var(--ground); }
 .btn:hover { border-bottom-color: var(--ground); }
+.btn.btn-nav { min-height: 40px; padding: 0 16px; font-size: 14px; }
+.btn.btn-nav.btn-icon { padding-left: 8px; gap: 10px; }
+.btn.btn-nav.btn-icon img { width: 24px; height: 24px; }
+/* the second action: the same key, not reversed; GitHub's mark in front of the word */
+.btn2 {
+  display: inline-flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 14px;
+  border: 1px solid var(--dim); border-bottom-width: 3px; border-radius: 7px;
+  font-family: var(--brand); font-weight: 700; font-size: 14px; line-height: 1; white-space: nowrap;
+  color: var(--ink); text-decoration: none; background: transparent;
+}
+.sk a.btn2 { color: var(--ink); }
+.btn2:hover { border-color: var(--ink); }
+.btn2:active, .btn:active { border-bottom-width: 1px; transform: translateY(2px); }
+.btn2 .gh { display: block; flex: none; }
 
 .link { color: var(--ink); text-decoration: underline; text-decoration-color: var(--dim); text-underline-offset: 4px; }
 .link:hover { text-decoration-color: var(--ink); }
@@ -142,8 +156,9 @@ body { margin: 0; }
 .nav-main { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 14px; font-weight: 500; }
 .nav-main a { display: flex; gap: 8px; }
 .nav-main a.sel { padding: 0 6px; }
-.nav-extra { display: flex; align-items: center; gap: 24px; }
+.nav-extra { display: flex; align-items: center; gap: 12px; }
 .menu-btn { display: none; }
+.menu-foot { display: none; }
 
 /* ---- docs header: docs, impressum, privacy --------------------------------
    The site header above, then one row in the same frame: the page label and the
@@ -273,17 +288,36 @@ body { margin: 0; }
 .page-privacy .defs dt, .page-privacy .defs dd { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--border); }
 .page-privacy .defs dt { font-family: var(--brand); font-weight: 700; font-size: 14px; }
 
-/* ---- the menu key: below the width where the six items, github and the
-   download button fit in one row, the nav folds into it ---------------------- */
-@media (max-width: 1120px) {
-  .js .menu-btn { display: inline-flex; }
-  .js .nav-panel { display: none; flex-basis: 100%; flex-direction: column; gap: 20px; padding-bottom: 8px; }
-  .js .nav-panel.open { display: flex; }
-  .js .nav-main { flex-direction: column; gap: 0; font-size: 16px; }
-  .js .nav-main a { gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
-  .js .nav-main a.sel { padding: 12px 6px; }
+/* ---- the menu key: below the width where the six items and the two buttons
+   fit in one row, the nav folds into it --------------------------------------- */
+@media (max-width: 1180px) {
+  .js .menu-btn { display: inline-flex; min-width: 64px; }
+  .js .nav-panel { display: none; }
+  /* open, the header takes the whole screen: the wordmark and the key stay where they
+     were, the items below them in large type, the two buttons at the foot */
+  .js .nav.menu-open {
+    position: fixed; inset: 0; z-index: 50; max-width: none; margin: 0;
+    background: var(--ground); overflow-y: auto; overscroll-behavior: contain;
+    flex-wrap: nowrap; flex-direction: row; align-content: flex-start; align-items: flex-start;
+    display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; row-gap: 24px;
+  }
+  .js .nav.menu-open .logo-link { align-self: center; }
+  .js .nav-panel.open {
+    display: flex; grid-column: 1 / -1; flex-direction: column; justify-content: space-between; gap: 40px;
+    min-height: 100%;
+  }
+  .js .nav-main { flex-direction: column; gap: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; border-bottom: 1px solid var(--border); }
+  .js .nav-main a { gap: 18px; align-items: baseline; padding: 14px 0; border-top: 1px solid var(--border); }
+  .js .nav-main a > span:first-child { font-size: 15px; font-weight: 500; min-width: 1ch; }
+  .js .nav-main a.sel { padding: 14px 10px; }
   .js .nav-extra { flex-direction: column; align-items: stretch; gap: 12px; }
-  .js .nav-extra .btn { justify-content: center; }
+  .js .nav-extra .btn, .js .nav-extra .btn2 { justify-content: center; min-height: 52px; font-size: 15px; }
+  .js .menu-foot { display: block; margin: 0; text-align: center; text-wrap: balance; }
+  html.menu-open, html.menu-open body { overflow: hidden; }
+}
+@media (max-width: 720px) {
+  .js .nav-main { font-size: 24px; }
+  .js .nav.menu-open { padding-top: 20px; padding-bottom: 24px; }
 }
 
 /* ---- phones (the boards' MobileHome and MobileDocs) ----------------------- */
@@ -293,7 +327,6 @@ body { margin: 0; }
   .nav { padding-top: 20px; padding-bottom: 16px; }
   .sect { padding-top: 8px; padding-bottom: 48px; gap: 24px; }
   .sect.hero { padding-top: 32px; padding-bottom: 56px; gap: 28px; }
-  footer.sect { padding-top: 40px; padding-bottom: 56px; gap: 32px; }
   .feat { gap: 28px; padding: 28px 0; }
   .cmp-table { display: none; }
   .cmp-cards { display: block; }
@@ -305,7 +338,6 @@ body { margin: 0; }
   .page-download .defs dt { border-bottom: 0; padding-bottom: 0; }
   .page-privacy .defs { grid-template-columns: 1fr; }
   .page-privacy .defs dt { border-bottom: 0; padding-bottom: 0; }
-  .foot-links { grid-template-columns: 1fr 1fr; gap: 8px 24px !important; }
 
   .sub-in { padding: 10px 0; gap: 10px; }
   .sub-id { gap: 12px; }
@@ -371,8 +403,15 @@ html:not(.js) .phdr-search, html:not(.js) .sub-keys, html:not(.js) .s404 { displ
 /* ---- home hero: the dot display band, the mac app | terminal switch, and motion on the
    terminal crops (home, features) ------------------------------------------------- */
 /* The headline's dot display is a screen on the paper page: the dark tokens, lit dots r 4.8. */
+/* The display is 15 characters wide and fills the panel edge to edge, so the unlit dots
+   run to the same margin on every side. On phones the panel shows the first 12, the
+   width of the longer line. */
 .dotpanel { display: block; padding: 40px 44px; }
-@media (max-width: 720px) { .dotpanel { padding: 18px 16px; } }
+.dotclip { display: block; overflow: hidden; }
+@media (max-width: 720px) {
+  .dotpanel { padding: 18px 16px; }
+  .dotclip .dotband { width: calc(100% * 834 / 666); max-width: none; }
+}
 
 /* The switch is a radio group: the checked input shows its pane, so it works without
    script and remembers nothing (autocomplete="off" keeps the browser from restoring it).
@@ -390,20 +429,45 @@ html:not(.js) .phdr-search, html:not(.js) .sub-keys, html:not(.js) .s404 { displ
 .hv-in:focus-visible + .hv-lb { outline: 2px solid var(--ink); outline-offset: 3px; }
 .hv-panes { flex-basis: 100%; min-width: 0; }
 .hv:has(#hv-mac:checked) .pane-term, .hv:has(#hv-term:checked) .pane-mac { display: none; }
-.hv-shot { display: block; width: 100%; max-width: 1080px; height: auto; border: 1px solid var(--border); }
-/* Both panes are as tall as the taller one (the shot, 1080 x 680, and its caption), so
+.hv-shot { display: block; width: 100%; max-width: 1080px; height: auto; }
+/* Both panes are as tall as the taller one (the framed shot and its caption), so
    switching does not move what is below. */
-@media (min-width: 1176px) { .hv-panes { min-height: 716px; } }
+@media (min-width: 1176px) { .hv-panes { min-height: 732px; } }
+
+/* A screenshot sits on a mat: the app's own rounded corners and shadow inside a rounded
+   frame. A detail cut out of a window runs to the frame's edge on its cut sides
+   (cut-r, cut-b, cut), so no straight cut floats on the mat. */
+.frame {
+  display: block; position: relative; overflow: hidden; width: fit-content; max-width: 100%;
+  background: var(--unlit); border: 1px solid var(--border); border-radius: 16px;
+  padding: 24px;
+}
+.frame > img { display: block; width: var(--w, 100%); height: auto; max-width: 100%; border: 0;
+  filter: drop-shadow(0 1px 1.5px rgba(21, 21, 21, .18)) drop-shadow(0 10px 28px rgba(21, 21, 21, .10)); }
+.frame.cut-r { padding-right: 0; }
+.frame.cut-b { padding-bottom: 0; }
+.frame.cut { padding: 0; }
+.frame.cut > img { filter: none; }
+@media (max-width: 720px) {
+  .frame { padding: 12px; border-radius: 12px; }
+  .frame.cut-r { padding-right: 0; } .frame.cut-b { padding-bottom: 0; } .frame.cut { padding: 0; }
+}
 
 /* A crop that plays once (assets/js/motion.js). Its height is set in the markup, so no
    frame changes it; the crop's text is one <pre> so the minifier keeps the spaces. */
 .motion .crop { overflow-y: hidden; }
 .motion .tp { margin: 0; font: inherit; white-space: normal; }
 .term .ln.wr { white-space: pre-wrap; overflow-wrap: anywhere; }
-.motion .ks { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 34px; }
-.motion .keys { display: flex; align-items: center; gap: 20px; white-space: nowrap; min-width: 0; }
-.motion .kc { display: inline-flex; align-items: center; gap: 10px; }
+/* the keys under a crop: as large as a key in the text, the one pressed in reverse with
+   the signal under it, so the eye finds it while the crop changes */
+.motion .ks { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 48px; }
+.motion .keys { display: flex; align-items: center; gap: 24px; white-space: nowrap; min-width: 0; }
+.motion .kc { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; }
+.motion .kc .small { font-size: 15px; }
+.motion .keys .key { min-width: 38px; height: 38px; font-size: 16px; border-radius: 8px; }
 .key.down { border-bottom-width: 1px; transform: translateY(2px); background: var(--ink); color: var(--ground); }
+.motion .keys .key.down { box-shadow: 0 3px 0 0 var(--signal); }
+.motion .keys .key.down + .small { color: var(--ink); font-weight: 600; }
 
 /* ---- architecture, phase B: figure, in short, the details; drawings --------------------------------------------------------- */
 /* drawings: inline SVG in paper tokens; a drawing that cannot shrink legibly scrolls sideways inside its figure */
@@ -437,12 +501,8 @@ html:not(.js) .phdr-search, html:not(.js) .sub-keys, html:not(.js) .s404 { displ
 .btn.btn-icon img { display: block; width: 28px; height: 28px; flex: none; }
 
 .page-mac .mfig { margin: 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.page-mac .mshot { display: block; width: 100%; max-width: 100%; height: auto; border: 1px solid var(--border); }
-/* a shot keeps its own width when the column is wider, so a small crop is not blown up */
-.page-mac .mrow .mshot[width="272"] { max-width: 272px; }
-.page-mac .mrow .mshot[width="360"] { max-width: 360px; }
-.page-mac .mrow .mshot[width="628"] { max-width: 628px; }
-.page-mac .mrow .mshot[width="800"] { max-width: 800px; }
+.page-mac .mshot { display: block; width: 100%; max-width: 100%; height: auto; }
+/* a shot keeps its own width (--w on its frame) when the column is wider, so a small crop is not blown up */
 .page-mac .mrow {
   display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 32px 64px;
   align-items: start; padding: 48px 0; border-top: 1px solid var(--border);
@@ -473,3 +533,35 @@ html:not(.js) .phdr-search, html:not(.js) .sub-keys, html:not(.js) .s404 { displ
 .getbox { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 24px; border: 1px solid var(--border); padding: 24px 28px; align-self: flex-start; max-width: 100%; }
 .getbox > img { display: block; width: 96px; height: 96px; flex: none; }
 .getbox-in { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+/* ---- site footer: the logo and two buttons, four sections of links, a base line -------- */
+.foot { padding: 72px 0 48px; }
+.foot > .wrap { display: flex; flex-direction: column; gap: 48px; }
+.foot-top { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 48px 72px; align-items: start; }
+.foot-id { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+.foot-logo { display: block; }
+.foot-logo img { display: block; }
+.foot-what { margin: 0; max-width: 360px; font-size: 15px; line-height: 1.55; color: var(--dim); text-wrap: pretty; }
+.foot-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.foot-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 32px; }
+.foot-h {
+  display: flex; gap: 10px; margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--ink);
+  font-family: var(--brand); font-size: 14px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3;
+}
+.foot-h span { font-weight: 500; }
+.foot-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.4; }
+.foot-col a, .foot-facts a { text-decoration: none; }
+.foot-col a:hover, .foot-facts a:hover { text-decoration: underline; text-decoration-color: var(--dim); text-underline-offset: 4px; }
+.foot-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; padding-top: 20px; border-top: 1px solid var(--border); }
+.foot-base p { margin: 0; max-width: 680px; }
+.foot-facts { font-family: var(--brand); font-size: 13px; white-space: nowrap; }
+@media (max-width: 960px) {
+  .foot-top { grid-template-columns: minmax(0, 1fr); }
+  .foot-what { max-width: 520px; }
+}
+@media (max-width: 720px) {
+  .foot { padding: 40px 0 40px; }
+  .foot > .wrap { gap: 36px; }
+  .foot-cols { grid-template-columns: 1fr 1fr; gap: 32px 24px; }
+  .foot-facts { white-space: normal; }
+}

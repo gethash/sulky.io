@@ -1,25 +1,63 @@
-<footer class="wrap sect" style="--pt: 64px; --pb: 72px; --gap: 40px; display: flex; flex-direction: column;">
-<hr class="hr">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 32px 64px;">
-<div style="display: flex; flex-direction: column; gap: 18px; max-width: 520px;">
-<img src="/img/logo-on-paper.svg" alt="sulky" width="204" height="79" style="display: block;">
+{{- /* The site footer: the logo and the two ways out (download, source), the pages in
+four sections, and a base line. The logo is the paper logo without its glow, which on
+paper reads as blur. */ -}}
+{{- $is404 := eq .Kind "404" -}}
+<footer class="foot">
+<div class="wrap">
+<hr class="hr-strong">
+<div class="foot-top">
+<div class="foot-id">
+<a href="/" aria-label="sulky, home" class="foot-logo"><img src="/img/logo-on-paper-flat.svg" alt="" width="204" height="79"></a>
+<p class="foot-what">A cockpit for coding agents: one daemon, a terminal UI, a Mac app and a command line. Open source, Apache 2.0.</p>
+<div class="foot-btns">
+{{- if not $is404 }}
+<a href="/download/" class="btn btn-nav btn-icon"><img src="/img/app-icon-64.png" width="28" height="28" alt="" loading="lazy">download for mac</a>
+{{- end }}
+<a href="{{ site.Params.repo }}" class="btn2">{{ partial "icon-github.html" }}source on github</a>
 </div>
-<nav aria-label="Footer" class="foot-links" style="display: grid; grid-template-columns: repeat(2, minmax(160px, 1fr)); gap: 8px 48px; font-size: 15px;">
-<a href="/docs/" class="c-dim">getting started</a>
-<a href="{{ site.Params.repo }}" class="c-dim">source on GitHub</a>
-<a href="/docs/cli/" class="c-dim">command line</a>
-<a href="{{ site.Params.repo }}/releases" class="c-dim">releases</a>
-<a href="/docs/tui/" class="c-dim">terminal UI</a>
-<a href="{{ site.Params.repo }}/blob/main/LICENSE" class="c-dim">Apache License 2.0</a>
-<a href="/mac/" class="c-dim">mac app</a>
-<a href="/features/" class="c-dim">features</a>
-<a href="/examples/" class="c-dim">examples</a>
-<a href="/architecture/" class="c-dim">architecture</a>
-<a href="/compare/" class="c-dim">compare</a>
-<a href="/download/" class="c-dim">download</a>
-<a href="/impressum/" class="c-dim">impressum</a>
-<a href="/privacy/" class="c-dim">privacy</a>
+</div>
+<nav aria-label="Footer" class="foot-cols">
+<div class="foot-col">
+<h2 class="foot-h"><span class="c-dim">1</span>sulky</h2>
+<ul>
+<li><a href="/features/">features</a></li>
+<li><a href="/examples/">examples</a></li>
+<li><a href="/mac/">mac app</a></li>
+<li><a href="/architecture/">architecture</a></li>
+<li><a href="/compare/">compare</a></li>
+</ul>
+</div>
+<div class="foot-col">
+<h2 class="foot-h"><span class="c-dim">2</span>docs</h2>
+<ul>
+<li><a href="/docs/">getting started</a></li>
+<li><a href="/docs/tui/">terminal UI</a></li>
+<li><a href="/docs/cli/">command line</a></li>
+<li><a href="/docs/configuration/">configuration</a></li>
+</ul>
+</div>
+<div class="foot-col">
+<h2 class="foot-h"><span class="c-dim">3</span>source</h2>
+<ul>
+<li><a href="{{ site.Params.repo }}">repository</a></li>
+<li><a href="{{ site.Params.repo }}/releases">releases</a></li>
+<li><a href="{{ site.Params.repo }}/issues">issues</a></li>
+<li><a href="{{ site.Params.repo }}/blob/main/LICENSE">Apache License 2.0</a></li>
+</ul>
+</div>
+<div class="foot-col">
+<h2 class="foot-h"><span class="c-dim">4</span>site</h2>
+<ul>
+<li><a href="/download/">download</a></li>
+<li><a href="/impressum/">impressum</a></li>
+<li><a href="/privacy/">privacy</a></li>
+</ul>
+</div>
 </nav>
 </div>
-<p class="small c-dim" style="margin: 0;">A personal project. Claude Code, Codex, OpenCode and Antigravity are their makers' products; sulky drives them through the Agent Client Protocol.</p>
+<div class="foot-base small c-dim">
+<p>A personal project. Claude Code, Codex, OpenCode and Antigravity are their makers' products; sulky drives them through the Agent Client Protocol.</p>
+<p class="foot-facts"><a href="/privacy/">no cookies · no trackers · nothing loaded from other sites</a></p>
+</div>
+</div>
 </footer>

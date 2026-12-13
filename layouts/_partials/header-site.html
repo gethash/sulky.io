@@ -1,7 +1,7 @@
 {{- /* The site's nav, on every page (the docs header calls this partial and adds its
-own row). The current page gets class "sel" and aria-current. On phones (with JS)
-the nav and the two right-hand links fold into the "menu" key; without JS they
-simply wrap. On the download page the button goes to #mac, or to #source while
+own row). The current page gets class "sel" and aria-current. Below 1180 px (with
+JS) the nav and the two buttons fold into the "menu" key, which opens them as a
+full-screen menu; without JS they simply wrap. On the download page the button goes to #mac, or to #source while
 there is no release. */ -}}
 {{- $sec := partial "pagekey.html" . -}}
 {{- $is404 := eq .Kind "404" -}}
@@ -32,10 +32,11 @@ there is no release. */ -}}
 {{- end }}
 </nav>
 <div class="nav-extra">
-<a href="{{ site.Params.repo }}" class="brand c-dim" style="font-size: 14px;">github</a>
+<a href="{{ site.Params.repo }}" class="btn2">{{ partial "icon-github.html" }}github</a>
 {{- if not $is404 }}
-<a href="{{ $dl }}" class="btn" style="min-height: 40px; padding: 0 16px; font-size: 14px;">download for mac</a>
+<a href="{{ $dl }}" class="btn btn-nav">download for mac</a>
 {{- end }}
 </div>
+<p class="small c-dim menu-foot">macOS 26 on Apple silicon · Linux headless · Apache 2.0</p>
 </div>
 </header>
