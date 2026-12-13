@@ -501,7 +501,7 @@ html:not(.js) .phdr-search, html:not(.js) .sub-keys, html:not(.js) .s404 { displ
 .btn.btn-icon img { display: block; width: 28px; height: 28px; flex: none; }
 
 .page-mac .mfig { margin: 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.page-mac .mshot { display: block; width: 100%; max-width: 100%; height: auto; }
+.page-mac .mshot { display: block; max-width: 100%; height: auto; }
 /* a shot keeps its own width (--w on its frame) when the column is wider, so a small crop is not blown up */
 .page-mac .mrow {
   display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 32px 64px;
