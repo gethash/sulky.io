@@ -21,9 +21,9 @@ headline as drawn. The h1's text is not touched; the svg is aria-hidden. */
     sessionStorage.setItem('sulky-flip', '1');
   } catch (e) { return; }
   if (lit.getBoundingClientRect().top > innerHeight) return;
-  // One lit dot per "M x y" in the path: x is its left edge, the dot 9.6 wide.
+  // One lit dot per "M x y" in the path: x is its left edge (it can be below 0), the dot 9.6 wide.
   var NS = 'http://www.w3.org/2000/svg', g = document.createElementNS(NS, 'g'), pts = [], m,
-      re = /M([\d.]+) ([\d.]+)a/g, d = lit.getAttribute('d'), a = Infinity, b = -Infinity, last, max = -1;
+      re = /M(-?[\d.]+) (-?[\d.]+)a/g, d = lit.getAttribute('d'), a = Infinity, b = -Infinity, last, max = -1;
   while ((m = re.exec(d))) { pts.push([+m[1], +m[2]]); a = Math.min(a, +m[1]); b = Math.max(b, +m[1]); }
   function disc(cls, x, y, r) {
     var c = document.createElementNS(NS, 'circle');
