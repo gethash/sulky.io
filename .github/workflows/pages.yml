@@ -11,10 +11,11 @@
 # gethash/sulky sends: "sulky-docs" (its docs changed) and "sulky-release" (a
 # release was published).
 #
-# Secret SULKY_READ_TOKEN: a fine-grained token with read-only "Contents" access
-# to gethash/sulky. It is only needed while that repository is private; the
-# checkout and the gh calls below use it. The Pages deployment itself uses the
-# workflow's own token.
+# Secret SULKY_READ_TOKEN (optional): a fine-grained token with read-only
+# "Contents" access to gethash/sulky. gethash/sulky is public, so without it the
+# checkout and the gh calls below use the workflow's own token; it is needed
+# only if that repository ever turns private. The Pages deployment always uses
+# the workflow's own token.
 name: pages
 
 on:
@@ -49,7 +50,7 @@ jobs:
       - name: Pick the sulky ref (latest release tag, else main)
         id: ref
         env:
-          GH_TOKEN: ${{ secrets.SULKY_READ_TOKEN }}
+          GH_TOKEN: ${{ secrets.SULKY_READ_TOKEN || github.token }}
         run: |
           tag=$(gh release list --repo gethash/sulky --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // empty')
           echo "ref=${tag:-main}" >> "$GITHUB_OUTPUT"
@@ -60,12 +61,12 @@ jobs:
         with:
           repository: gethash/sulky
           ref: ${{ steps.ref.outputs.ref }}
-          token: ${{ secrets.SULKY_READ_TOKEN }}
+          token: ${{ secrets.SULKY_READ_TOKEN || github.token }}
           path: sulky
 
       - name: Write data/release.json
         env:
-          GH_TOKEN: ${{ secrets.SULKY_READ_TOKEN }}
+          GH_TOKEN: ${{ secrets.SULKY_READ_TOKEN || github.token }}
         run: site/scripts/release-json.sh gethash/sulky
 
       - name: Install Hugo and Pagefind
