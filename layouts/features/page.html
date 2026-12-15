@@ -8,15 +8,17 @@
 <p class="small c-dim" style="margin: 0;">on this page</p>
 <ol class="on">
 <li><a href="#new-workspace"><span class="n">1</span><span class="t">new workspace</span></a></li>
-<li><a href="#diff"><span class="n">2</span><span class="t">every turn, its own diff</span></a></li>
-<li><a href="#handoff"><span class="n">3</span><span class="t">hand off, reclaim</span></a></li>
-<li><a href="#planner"><span class="n">4</span><span class="t">agents that hand work to agents</span></a></li>
-<li><a href="#commit"><span class="n">5</span><span class="t">commit, pull request</span></a></li>
-<li><a href="#subagents"><span class="n">6</span><span class="t">subagents you can see</span></a></li>
-<li><a href="#money"><span class="n">7</span><span class="t">money stays visible</span></a></li>
-<li><a href="#sessions"><span class="n">8</span><span class="t">the agents keep running when sulky doesn't</span></a></li>
-<li><a href="#interfaces"><span class="n">9</span><span class="t">one daemon, three ways in</span></a></li>
-<li><a href="#compare"><span class="n">10</span><span class="t">an agent on its own, and under sulky</span></a></li>
+<li><a href="#plan"><span class="n">2</span><span class="t">a plan before the work</span></a></li>
+<li><a href="#diff"><span class="n">3</span><span class="t">every turn, its own diff</span></a></li>
+<li><a href="#handoff"><span class="n">4</span><span class="t">hand off, reclaim</span></a></li>
+<li><a href="#planner"><span class="n">5</span><span class="t">agents that hand work to agents</span></a></li>
+<li><a href="#commit"><span class="n">6</span><span class="t">commit, pull request</span></a></li>
+<li><a href="#fetch"><span class="n">7</span><span class="t">origin moved, before you fetch</span></a></li>
+<li><a href="#subagents"><span class="n">8</span><span class="t">subagents you can see</span></a></li>
+<li><a href="#money"><span class="n">9</span><span class="t">money stays visible</span></a></li>
+<li><a href="#sessions"><span class="n">10</span><span class="t">the agents keep running when sulky doesn't</span></a></li>
+<li><a href="#interfaces"><span class="n">11</span><span class="t">one daemon, three ways in</span></a></li>
+<li><a href="#compare"><span class="n">12</span><span class="t">an agent on its own, and under sulky</span></a></li>
 </ol>
 </nav>
 </section>
@@ -46,6 +48,25 @@
 <div class="ln c-dim">setup: npm ci · ports 20040–20049 · copies .env</div>
 <div class="rule"></div>
 <div class="ln"><span class="b">enter</span> <span class="c-dim">create ·</span> <span class="b">tab</span> <span class="c-dim">place ·</span> <span class="b">esc</span> <span class="c-dim">cancel</span></div>
+</div></div>
+</article>
+
+{{- /* src: docs/guide/tui.md § Reading a plan, step trail (▤ plan); .gallery/plan-ask.txt; docs/guide/app.md § Reading a plan; ARCHITECTURE.md (markdown plan kinds) */ -}}
+<article id="plan" class="feat" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 32px 64px;">
+<div style="display: flex; flex-direction: column; gap: 18px;">
+<div style="display: flex; align-items: center; gap: 18px;"><span class="key lg">i</span><h3 class="disp h3">a plan before the work</h3></div>
+<p class="prose">When an agent plans first (Claude's plan mode, a Codex plan, Antigravity's implementation plan), the plan waits in Needs you like an approval. <span class="key sm">i</span> reads the whole Markdown; each answer says what it leads to. The Mac app opens the plan in a window of its own, never by itself. Afterwards the trail keeps it as one line, <span class="code">▤ plan</span> and its heading, and <span class="key sm">i</span> reads it again.</p>
+</div>
+<div class="term screen"><div class="pad">
+<div class="ln"><span class="b">Round tax per order</span>  <span class="c-yellow">approval</span> <span class="c-dim">1m</span></div>
+<div class="ln c-dim">Claude Code · Opus 5.5 · sulky/round-tax ↑1 +8 −2</div>
+<div class="ln"><span class="c-yellow">⏸</span> Approve Plan</div>
+<div class="ln">Round tax once per order <span class="c-dim">· 35 lines</span></div>
+<div class="ln c-dim"><span class="c-ink">i</span> read plan · <span class="c-ink">a</span> exit plan, keep asking · <span class="c-ink">x</span> keep planning</div>
+<div class="rule"></div>
+<div class="ln"> <span class="c-dim">┌</span> Read src/cart/tax.ts</div>
+<div class="ln"> <span class="c-dim">└</span> Grep "lineTax" in src/</div>
+<div class="ln c-dim"> ▤ plan · Round tax once per order</div>
 </div></div>
 </article>
 
@@ -115,6 +136,26 @@
 <div class="ln"><span class="c-yellow">⚠ overlaps</span> Coupon endpoint: src/cart/round.ts</div>
 <div class="rule"></div>
 <div class="ln c-dim">landed in PR #57 – w cleans up</div>
+</div></div>
+</article>
+
+{{- /* src: docs/guide/tui.md § Git (origin hints, f); .gallery/git-shop-moved.txt, git-fetched.txt; docs/reference/cli.md § sulky project fetch; ARCHITECTURE.md § Fetch and the origin hints */ -}}
+<article id="fetch" class="feat" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 32px 64px;">
+<div style="display: flex; flex-direction: column; gap: 18px;">
+<div style="display: flex; align-items: center; gap: 18px;"><span class="key lg">f</span><h3 class="disp h3">origin moved, before you fetch</h3></div>
+<p class="prose">With a forge token, sulky asks GitHub, GitLab or Forgejo for the tip of each base branch and counts the commits your last fetch did not bring, without a git network call. It says so in words: <span class="code">origin/main moved · 3 new commits</span>, or <span class="code">branch moved</span> when a pull request's branch has commits yours lacks. sulky never fetches by itself. <span class="key sm">f</span> fetches origin for the project and moves only the <span class="code">origin/*</span> refs: no pull, merge, rebase or prune, and no hooks.</p>
+</div>
+<div class="term screen"><div class="pad">
+<div class="ln c-dim">shop                behind  pull request</div>
+<div class="ln">Round tax per order      0  #57 open  branch moved · 2 new</div>
+<div class="ln">New facet panel          0  #58 draft <span class="c-dim">ahead</span></div>
+<div class="ln">Coupon endpoint          0  #9 merged <span class="c-dim">landed</span></div>
+<div class="rule"></div>
+<div class="ln c-dim">origin/main moved · 3 new commits</div>
+<div class="ln c-dim">forge github.com as you, checked 40s ago</div>
+<div class="rule"></div>
+<div class="ln"><span class="c-ink b">f</span> <span class="c-dim">fetching shop…</span></div>
+<div class="ln"><span class="c-green">✓</span> fetched web, api</div>
 </div></div>
 </article>
 

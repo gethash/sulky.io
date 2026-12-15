@@ -1,6 +1,6 @@
 +++
 title = "features"
-description = "What sulky does: a worktree per task, a diff per turn, hand-off to the native CLI, agents that hand work to agents, commits and pull requests, visible subagents and money, sessions that survive the daemon, and three ways in."
+description = "What sulky does: a worktree per task, plans to approve, a diff per turn, hand-off to the native CLI, agents that hand work to agents, commits and pull requests, word that origin moved before you fetch, visible subagents and money, sessions that survive the daemon, and three ways in."
 
 [[compare]]
   what = '''answering'''

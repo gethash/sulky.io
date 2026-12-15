@@ -48,12 +48,13 @@
 <li><span class="n">3</span><span class="t">sulky starts by taking the agent out of the tab. Everything below follows from that move.</span></li>
 </ul>
 <details class="more">
-<summary>the details <span class="meta">3 paragraphs</span></summary>
+<summary>the details <span class="meta">4 paragraphs</span></summary>
 <div class="body">
 <div class="col">
 <p class="prose">A coding agent is a process. You start it in a terminal, and it lives as long as that terminal does. Close the tab and the agent ends with it.</p>
 <p class="prose">One agent is easy to watch. Four are four tabs, and none of them tells you which one is waiting for you. You go and look.</p>
 <p class="prose">So sulky starts by taking the agent out of the tab. Everything below follows from that one move, and from the limits it runs into.</p>
+<p class="prose"><strong>Fetch and the origin hints.</strong> sulky never fetches by itself. A fetch is yours (<span class="key sm">f</span>, Fetch, <span class="code">sulky project fetch</span>): <span class="code">git fetch origin</span> with a fixed refspec into <span class="code">refs/remotes/origin/*</span>, hooks off and no submodules, once per repo folder, so no local branch or working tree moves. Whether a fetch is worth it comes from the forge, without a git network call: each pass of the pull request loop asks for the tip of every base branch, and the git check compares it with the local <span class="code">origin/&lt;base&gt;</span>. When the tip is not there, the forge's own compare call counts the commits since your last fetch (GitHub <span class="code">ahead_by</span>, GitLab's compare, Forgejo's <span class="code">total_commits</span>), once per pair of commits. These are forge facts read again on every pass, so they are not folded state and stay out of <span class="code">events.jsonl</span>.</p>
 </div>
 </div>
 </details>
@@ -375,6 +376,7 @@
 <li><span class="n">1</span><span class="t">sulky speaks the REST APIs of GitHub, GitLab and Forgejo itself. A forge token goes only to the API of its own forge.</span></li>
 <li><span class="n">2</span><span class="t">Every session shows how it is billed. A subscription session never gets an API key, even if you configured one.</span></li>
 <li><span class="n">3</span><span class="t">An agent's environment is a whitelist, and API keys come only from the macOS keychain.</span></li>
+<li><span class="n">4</span><span class="t">sulky never fetches by itself. With a token it asks the forge whether origin moved, and how far.</span></li>
 </ul>
 <details class="more">
 <summary>the details <span class="meta">3 paragraphs</span></summary>

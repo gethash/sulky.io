@@ -25,7 +25,7 @@
 <article id="inbox" class="mrow rev">
 <div class="txt">
 <h3 class="disp h3">inbox and approvals</h3>
-<p class="prose">Everything that waits for you, across every project: approvals, questions, failed setups, rate limits and stalled agents. An approval is answered with one key, from the list or from the card in its workspace.</p>
+<p class="prose">Everything that waits for you, across every project: approvals, questions, failed setups, rate limits and stalled agents. An approval is answered with one key, from the list or from the card in its workspace. A call of an MCP tool reads as the tool, <span class="code">github: create_issue</span>, with its arguments under it, not as a command.</p>
 <div class="kk"><span class="ki"><span class="key">⌘1</span>inbox</span><span class="ki"><span class="key">a</span>allow once</span><span class="ki"><span class="key">A</span>always allow</span><span class="ki"><span class="key">x</span>deny</span></div>
 </div>
 <figure class="mfig">
@@ -69,6 +69,24 @@
 <figcaption class="small c-dim"><span class="key sm">⌘5</span> opens Usage.</figcaption>
 </figure>
 </article>
+{{- /* src: docs/guide/app.md § Project order and groups, § Fetch and the origin hints, § Reading a plan; docs/guide/tui.md § Order and groups of projects */ -}}
+<div class="trio">
+<article id="groups" class="mcard">
+<h3 class="disp h3">your order, your groups</h3>
+<p class="prose">Drag a project to reorder it, onto another to make a group of the two; the row's menu has Move to Group and New Group from Project. A folded group cannot hide what waits: that stays in Needs you. The order lives in <span class="code">config.toml</span>, and the terminal UI and <span class="code">sulky project move</span> share it.</p>
+<div class="kk"><span class="ki c-dim">drag, or the row's menu</span></div>
+</article>
+<article id="fetch" class="mcard">
+<h3 class="disp h3">fetch, when origin moved</h3>
+<p class="prose">Git shows each repo's branch, ahead and behind, and the pull request. With a forge token it adds “origin/main moved · 3 new commits” before a Fetch button. Fetch also sits beside Push in a workspace's Changes. It updates <span class="code">origin/*</span> and nothing else, so it asks nothing.</p>
+<div class="kk"><span class="ki"><span class="key">⌘3</span>git</span><span class="ki c-dim">Workspace › Fetch</span></div>
+</article>
+<article id="plans" class="mcard">
+<h3 class="disp h3">a plan in its own window</h3>
+<p class="prose">An agent's plan waits as Approve Plan, each option with what it leads to. Read Plan opens it in a window beside the workspace, never by itself. Later the header's Plan chip says how it ended: “Plan · approved 14:02”.</p>
+<div class="kk"><span class="ki"><span class="key">⌃⌘P</span>read plan</span><span class="ki"><span class="key">1</span>–<span class="key">4</span>answer</span></div>
+</article>
+</div>
 </section>
 
 <section id="around" class="wrap sect" style="--pt: 48px; --pb: 24px; --gap: 24px; display: flex; flex-direction: column;">
