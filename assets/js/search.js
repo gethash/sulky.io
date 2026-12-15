@@ -15,17 +15,18 @@
   var css = [
     '#search-results{position:absolute;z-index:20;border:1px solid var(--ink);background:var(--ground);color:var(--ink);max-width:calc(100vw - 32px)}',
     '#search-results[hidden]{display:none}',
-    '#search-results .sr-note{margin:0;padding:10px 16px;font-size:14px;line-height:1.5;color:var(--dim)}',
+    '#search-results .sr-note{margin:0;padding:10px 16px;font-size:0.875rem;line-height:1.5;color:var(--dim)}',
     '#search-results .sr-note.top{border-bottom:1px solid var(--border)}',
     '#search-results .sr-note.foot{border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}',
     '#search-results ol{list-style:none;margin:0;padding:0;max-height:min(70vh,560px);overflow-y:auto}',
     '#search-results a{text-decoration:none;display:flex;flex-direction:column;gap:3px;padding:14px 16px;border-bottom:1px solid var(--border);color:var(--ink)}',
     '#search-results li:last-child a{border-bottom:0}',
-    '#search-results a:hover,#search-results a.is-on{background:var(--ink);color:var(--ground)}',
-    '#search-results a:hover .sr-sec,#search-results a.is-on .sr-sec{color:var(--ground)}',
-    '#search-results .sr-title{font-family:var(--brand);font-weight:700;font-size:14px;text-transform:lowercase}',
-    '#search-results .sr-sec{font-size:14px;line-height:1.5;color:var(--dim);text-transform:lowercase}',
-    '#search-results .sr-ex{font-size:14px;line-height:1.5}',
+    '#search-results a.is-on{background:var(--ink);color:var(--ground)}',
+    '#search-results a.is-on .sr-sec{color:var(--ground)}',
+    '@media (hover:hover){#search-results a:hover{background:var(--ink);color:var(--ground)}#search-results a:hover .sr-sec{color:var(--ground)}}',
+    '#search-results .sr-title{font-family:var(--brand);font-weight:700;font-size:0.875rem;text-transform:lowercase}',
+    '#search-results .sr-sec{font-size:0.875rem;line-height:1.5;color:var(--dim);text-transform:lowercase}',
+    '#search-results .sr-ex{font-size:0.875rem;line-height:1.5}',
     '#search-results mark{background:transparent;color:inherit;font-weight:700}',
     '#search-results .key.sm{margin:0 2px}'
   ].join('\n');
@@ -144,6 +145,8 @@
     lastQuery = q;
     if (!q) { close(); return; }
     var my = ++seq;
+    // The first query waits for the index: say so rather than show nothing.
+    if (!pf) message('searching…');
     load().then(function (m) {
       if (!m) { if (my === seq) message('search is not available right now'); return null; }
       return m.search(q);

@@ -28,10 +28,6 @@
   function byId(id) { try { return document.getElementById(decodeURIComponent(id)); } catch (e) { return null; } }
   function hashId() { return location.hash.length > 1 ? location.hash.slice(1) : ''; }
   function show(el, on) { if (on) el.removeAttribute('hidden'); else el.setAttribute('hidden', ''); }
-  function debounce(fn) {
-    var t;
-    return function () { clearTimeout(t); t = setTimeout(fn, 60); };
-  }
   function note(host, id) {
     var p = host.querySelector('.pempty');
     if (!p) { p = document.createElement('p'); p.className = 'pempty'; p.hidden = true; p.setAttribute('role', 'status'); host.appendChild(p); }
@@ -104,7 +100,8 @@
     }
 
     btns.forEach(function (b) { b.addEventListener('click', function () { select(b.getAttribute('data-show')); }); });
-    if (input) input.addEventListener('input', debounce(function () { query = input.value; filter(); }));
+    // The filter runs on every keystroke: it only shows and hides rows already on the page.
+    if (input) input.addEventListener('input', function () { query = input.value; filter(); });
 
     // A link to #keys-app or to a section of the other panel shows that panel first.
     function fromHash(scroll) {
@@ -178,7 +175,7 @@
       if (el && i >= 0 && scroll) el.scrollIntoView();
     }
     window.addEventListener('hashchange', function () { fromHash(true); });
-    if (input) input.addEventListener('input', debounce(function () { query = input.value; render(); }));
+    if (input) input.addEventListener('input', function () { query = input.value; render(); });
 
     show(tools, true);
     fromHash(true);
