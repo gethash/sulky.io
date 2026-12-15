@@ -412,6 +412,18 @@ html:not(.js) .phdr-search, html:not(.js) .sub-keys, html:not(.js) .s404 { displ
    width of the longer line. */
 .dotpanel { display: block; padding: 40px 44px; }
 .dotclip { display: block; overflow: hidden; }
+/* The home headline's discs turning over, once (home.html builds them). A disc
+shows its dark face, narrows to its edge and opens on its lit face, 160 ms; a
+backing disc in the panel's colour hides the unlit dot under it. Flat, no glow. */
+.flipback { fill: var(--ground); }
+.flipdot { transform-box: fill-box; transform-origin: center; fill: var(--ink); animation: flipdot 160ms both; }
+.flipping .flipdot { animation-play-state: paused; }
+@keyframes flipdot {
+  0% { transform: scale(.8333); fill: var(--unlit); animation-timing-function: cubic-bezier(.5, 0, 1, 1); }
+  50% { transform: scale(0, .9); fill: var(--unlit); }
+  50.01% { transform: scale(0, .9); fill: var(--ink); animation-timing-function: cubic-bezier(0, 0, .5, 1); }
+  100% { transform: scale(1); fill: var(--ink); }
+}
 @media (max-width: 720px) {
   .dotpanel { padding: 18px 16px; }
   .dotclip .dotband { width: calc(100% * 834 / 666); max-width: none; }
