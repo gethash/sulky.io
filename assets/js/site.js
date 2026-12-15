@@ -53,4 +53,8 @@
 
   toggles();
   menuKeys();
+
+  // Safari on iOS shows :active (a key going down under the finger) only on a page that
+  // listens for touches. The listener does nothing else.
+  document.addEventListener('touchstart', function () {}, { passive: true });
 })();
