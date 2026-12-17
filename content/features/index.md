@@ -35,7 +35,7 @@ description = "What sulky does: a worktree per task, plans to approve, a diff pe
 [[compare]]
   what = '''many agents'''
   alone = '''Subagents of the same vendor.'''
-  sulky = '''A planning agent proposes workspaces on other harnesses and models. You start them from the inbox; it prompts them and reads their answers.'''
+  sulky = '''A planning agent proposes workspaces on other harnesses and models, each in the mode it should start in. You start them from the inbox; it prompts them and reads their answers.'''
 
 [[compare]]
   what = '''the native CLI'''

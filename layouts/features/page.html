@@ -35,7 +35,7 @@
 <article id="new-workspace" class="feat" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));">
 <div style="display: flex; flex-direction: column; gap: 18px;">
 <div style="display: flex; align-items: center; gap: 18px;"><span class="key lg">N</span><h3 class="disp h3">new workspace</h3></div>
-<p class="prose">A worktree per task. A project can hold several repos; a workspace gets a worktree in each, on the branch <span class="code">sulky/&lt;name&gt;</span>, with its own block of ports, its terminals and your setup script. It can also work on an existing branch, or straight in the project folder.</p>
+<p class="prose">A worktree per task. A project can hold several repos; a workspace gets a worktree in each, on the branch <span class="code">sulky/&lt;name&gt;</span>, with its own block of ports, its terminals and your setup script. It can also work on an existing branch, or straight in the project folder, which is where a repo without its first commit starts.</p>
 <p class="small c-dim" style="margin: 0;"><span class="code">sulky ws new shop -p "Add a coupon endpoint"</span></p>
 </div>
 <div class="term screen"><div class="pad">
@@ -107,24 +107,24 @@
 <article id="planner" class="feat" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));">
 <div style="display: flex; flex-direction: column; gap: 18px;">
 <div style="display: flex; align-items: center; gap: 18px;"><span class="key lg">y</span><h3 class="disp h3">agents that hand work to agents</h3></div>
-<p class="prose">A planning agent on an expensive model can split the work and propose workspaces on other harnesses and models. Each proposal waits in your inbox with its agent, model and prompt. <span class="key sm">y</span> starts it, <span class="key sm">m</span> changes the agent first, <span class="key sm">x</span> declines with a reason. The planner then prompts its workspaces, waits for them and reads their answers.</p>
+<p class="prose">A planning agent on an expensive model can split the work and propose workspaces on other harnesses and models. Each proposal waits in your inbox with its agent, model, prompt and the mode it starts in, so “plan first” is a setting, not a line in the prompt. <span class="key sm">y</span> starts it, <span class="key sm">m</span> changes agent, model or mode first, <span class="key sm">x</span> declines with a reason. A mode that asks less than your project never starts by itself. The planner then prompts its workspaces, waits for them and reads their answers.</p>
 </div>
 <div class="term screen"><div class="pad">
 <div class="ln" style="display: flex;"><span style="flex: 1;"><span class="b">PROPOSED    </span> Coupon tests <span class="c-dim">· shop</span></span><span class="c-dim">1m</span></div>
-<div class="ln c-dim">             new workspace on OpenCode · Qwen 3.6 27B:</div>
+<div class="ln c-dim">             new workspace on OpenCode · Qwen 3.6 27B · Plan:</div>
 <div class="ln c-dim">             Write tests for the coupon limits in api/</div>
 <div class="ln" style="display: flex;"><span style="flex: 1;"><span class="b">PROPOSED    </span> Coupon docs <span class="c-dim">· shop</span></span><span class="c-dim">1m</span></div>
 <div class="ln c-dim">             new workspace on Codex · gpt-6.2-sol:</div>
 <div class="ln c-dim">             Document the coupon endpoint in docs/api.md</div>
 <div class="rule"></div>
-<div class="ln"><span class="b">y</span> <span class="c-dim">start ·</span> <span class="b">m</span> <span class="c-dim">agent and model ·</span> <span class="b">x</span> <span class="c-dim">decline</span></div>
+<div class="ln"><span class="b">y</span> <span class="c-dim">start ·</span> <span class="b">m</span> <span class="c-dim">agent, model, mode ·</span> <span class="b">x</span> <span class="c-dim">decline</span></div>
 </div></div>
 </article>
 
 <article id="commit" class="feat" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));">
 <div style="display: flex; flex-direction: column; gap: 18px;">
 <div style="display: flex; align-items: center; gap: 12px;"><span class="key lg">C</span><span class="key lg">P</span><h3 class="disp h3" style="margin-left: 6px;">commit, pull request</h3></div>
-<p class="prose"><span class="key sm">C</span> commits a workspace with an Assisted-by line for each agent that worked in it; files from <span class="code">copy_files</span>, such as <span class="code">.env</span>, never go in. <span class="key sm">P</span> pushes and opens one pull request per repo on GitHub, GitLab or Forgejo, through their APIs. sulky warns when two workspaces change the same files, and cleans up once the work landed.</p>
+<p class="prose"><span class="key sm">C</span> commits a workspace with an Assisted-by line for each agent that worked in it; files from <span class="code">copy_files</span>, such as <span class="code">.env</span>, never go in. <span class="key sm">P</span> pushes and opens one pull request per repo on GitHub, GitLab or Forgejo, through their APIs. sulky warns when two workspaces change the same files, and cleans up once the work landed: <span class="key sm">W</span> prunes what landed and, if you ask, purges the history of old archives.</p>
 </div>
 <div class="term screen"><div class="pad">
 <div class="ln"><span class="b">commit</span>  3 files <span class="c-dim">· leaves out .env</span></div>
