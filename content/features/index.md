@@ -20,7 +20,7 @@ description = "What sulky does: a worktree per task, plans to approve, a diff pe
 [[compare]]
   what = '''parallel tasks'''
   alone = '''Worktrees, branches, ports and dev servers set up by you.'''
-  sulky = '''One command makes the worktree on <span class="code">sulky/&lt;name&gt;</span>, reserves a block of ports, runs your setup script and starts the agent.'''
+  sulky = '''One command makes the worktree on <span class="code">sulky/&lt;name&gt;</span>, reserves a block of ports, runs your setup script and starts the agent. Name the branch yourself or let the first prompt do it, or start the same task in several projects at once.'''
 
 [[compare]]
   what = '''approvals'''
@@ -35,7 +35,7 @@ description = "What sulky does: a worktree per task, plans to approve, a diff pe
 [[compare]]
   what = '''many agents'''
   alone = '''Subagents of the same vendor.'''
-  sulky = '''A planning agent proposes workspaces on other harnesses and models, each in the mode it should start in. You start them from the inbox; it prompts them and reads their answers.'''
+  sulky = '''A planning agent proposes workspaces on other harnesses and models, each in the mode it should start in. You start them from the inbox, one by one or all at once; it prompts them and reads their answers.'''
 
 [[compare]]
   what = '''the native CLI'''
@@ -50,5 +50,5 @@ description = "What sulky does: a worktree per task, plans to approve, a diff pe
 [[compare]]
   what = '''finishing'''
   alone = '''You commit, push and open the pull request.'''
-  sulky = '''Commits carry an Assisted-by line per agent; pull requests open on GitHub, GitLab or Forgejo through their APIs; what landed is pruned.'''
+  sulky = '''Commits carry an Assisted-by line per agent; pull requests open on GitHub, GitLab or Forgejo through their APIs; what landed is pruned, or archived on its own if the project asks.'''
 +++
