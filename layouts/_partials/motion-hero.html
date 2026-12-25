@@ -39,7 +39,7 @@ white-space: pre. */ -}}
 {{- else }}
 <div class="ln c-cyan">▼ shop  1 waiting · 2 running</div>
 {{- end }}
-<div class="ln c-dim">  on main · 3 changed · PR 1 · run :20040</div>
+<div class="ln c-dim">  on main · clean · PR 1 · run :20040</div>
 {{- if $pend }}
 <div class="ln" style="display: flex;"><span style="width: 30ch;">  Round tax per order</span><span class="c-sig" style="flex: 1;">approval</span><span class="c-dim">12s</span></div>
 {{- else }}
@@ -63,6 +63,7 @@ white-space: pre. */ -}}
 {{- end }}
 <div class="rule"></div>
 <div class="ln c-cyan b">» Round VAT per order instead of per line item, and add a test.</div>
+<div class="ln"> </div>
 <div class="ln">I'll find every place that rounds VAT first.</div>
 <div class="ln c-dim"> ┌ Read src/cart/tax.ts</div>
 <div class="ln"><span class="c-dim"> ├ </span><span class="b">subagent</span><span class="c-dim"> · Find VAT rounding call sites · done · 9 tools</span></div>
@@ -83,7 +84,7 @@ white-space: pre. */ -}}
 <div class="ln" style="display: flex; justify-content: space-between; gap: 24px;">
 {{- if $pend }}<span><span class="b">a</span> allow · <span class="b">A</span> always · <span class="b">x</span> deny · <span class="b">p</span> prompt   <span class="c-dim">? help · 1–4 view · n next waiting · q quit</span></span>
 {{- else if $done }}<span><span class="c-green">✓</span> allowed once: Run npm test -- --watch=false (shop/round-tax)</span>
-{{- else }}<span class="c-dim">? help · 1–4 view · n next waiting · q quit</span>{{ end }}
+{{- else }}<span class="c-dim">? help · 1–4 view · n next waiting · space fold · enter narrow · q quit</span>{{ end }}
 <span class="c-dim">Claude 5h 62% · 7d 31%  Codex 5h 34% · 7d 12%</span>
 </div>
 </div>
