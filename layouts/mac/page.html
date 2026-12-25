@@ -26,6 +26,7 @@
 <div class="txt">
 <h3 class="disp h3">inbox and approvals</h3>
 <p class="prose">Everything that waits for you, across every project: approvals, questions, failed setups, rate limits and stalled agents. An approval is answered with one key, from the list or from the card in its workspace. A call of an MCP tool reads as the tool, <span class="code">github: create_issue</span>, with its arguments under it, not as a command.</p>
+<p class="prose">The project row is your folder itself: a click opens its conversation. A workspace row carries one fact beside its title, such as <span class="code">approval</span>, <span class="code">running 40s</span>, the pull request's number with a dot for its checks, or <span class="code">landed</span>. Rest the pointer on a row for a card with the rest: branch, commits ahead and behind, diff, pull request, agent and context. View › Show Summaries gives each row a second line, the ask while it waits, else the agent's last summary.</p>
 <div class="kk"><span class="ki"><span class="key">⌘1</span>inbox</span><span class="ki"><span class="key">a</span>allow once</span><span class="ki"><span class="key">A</span>always allow</span><span class="ki"><span class="key">x</span>deny</span></div>
 </div>
 <figure class="mfig">
@@ -37,11 +38,12 @@
 <article id="workspace" class="mrow">
 <div class="txt">
 <h3 class="disp h3">a workspace</h3>
-<p class="prose">The agent's transcript: what it read and edited, and its subagents. An approval stands as a card above the composer. While a turn runs, ↩ queues your next prompt; <span class="key sm">⌘↩</span> interrupts the turn and sends it. <span class="code">@</span> lists the workspace's files, <span class="code">!</span> runs a line in a terminal of its own. Drag across the agent's answers to select them; <span class="key sm">⌘C</span> copies plain text, Copy Message keeps the Markdown.</p>
+<p class="prose">The agent's transcript: what it read and edited, and its subagents. An approval stands as a card above the composer. While a turn runs, ↩ queues your next prompt; <span class="key sm">⌘↩</span> interrupts the turn and sends it. On a stalled turn ↩ stops it and sends at once. <span class="code">@</span> lists the workspace's files, <span class="code">!</span> runs a line in a terminal of its own. Drag across the agent's answers to select them; <span class="key sm">⌘C</span> copies plain text, Copy Message keeps the Markdown, and a link's menu has Copy Link.</p>
+<p class="prose">Three or more calls in a row that are not edits fold under one head, such as <span class="code">Ran 4 commands · read 3 files · 12 s</span>; an opened command is an IN and OUT card with its exit code and time. From three turns on, a rail of ticks at the transcript's edge is an outline of the run, and <span class="key sm">⇧⌘O</span> opens it as a list to jump from. The ring in the composer shows how full the agent's context is; Compact beside it sends the agent's own <span class="code">/compact</span>, and <span class="key sm">⌃⌘K</span> opens the details. In the header, a chip has its capsule only while it is live.</p>
 <div class="kk"><span class="ki"><span class="key">a</span>allow once</span><span class="ki"><span class="key">A</span>always allow</span><span class="ki"><span class="key">x</span>deny</span><span class="ki"><span class="key">⌘C</span>copy</span></div>
 </div>
 <figure class="mfig">
-<span class="frame cut" style="--w: 628px;"><img class="mshot" src="/img/mac/workspace.webp" width="628" height="669" alt="A workspace's transcript: a read, a subagent with its result, two edits, a to-do list, and an approval card for npm test above the composer" loading="lazy"></span>
+<span class="frame cut" style="--w: 628px;"><img class="mshot" src="/img/mac/workspace.webp" width="628" height="669" alt="A workspace's transcript: the finished steps folded into one line (a read, two edits, a subagent), a to-do list, and an approval card for npm test above the composer" loading="lazy"></span>
 <figcaption class="small c-dim">The card above the composer takes <span class="key sm">a</span>, <span class="key sm">A</span> and <span class="key sm">x</span>.</figcaption>
 </figure>
 </article>
@@ -61,11 +63,11 @@
 <article id="usage" class="mrow wide">
 <div class="txt">
 <h3 class="disp h3">usage</h3>
-<p class="prose">The plan windows of every account, as Claude Code reports them and as the daemon polls Codex and Antigravity, each with a pace chart against even use. Below them, where the tokens went, by project and by model.</p>
-<div class="kk"><span class="ki"><span class="key">⌘5</span>usage</span></div>
+<p class="prose">The plan windows of every account, as Claude Code reports them and as the daemon polls Codex and Antigravity, each with a pace chart against even use. Below them, where the tokens went, by project and by model. The sidebar picks one account or all of them, the toolbar the range: today, 7 days or 30 days.</p>
+<div class="kk"><span class="ki"><span class="key">⌘5</span>usage</span><span class="ki"><span class="key">⌃⌘S</span>hide the sidebar</span></div>
 </div>
 <figure class="mfig">
-<span class="frame cut" style="--w: 1020px;"><img class="mshot" src="/img/mac/usage.webp" width="1020" height="425" alt="The Usage window's plan windows: Claude Code at 44% of its 5-hour window and 27% of the week, Codex at 34% and 12%, each as a chart against even use" loading="lazy"></span>
+<span class="frame cut" style="--w: 715px;"><img class="mshot" src="/img/mac/usage.webp" width="715" height="425" alt="The Usage window's plan windows: Claude Code at 44% of its 5-hour window and 27% of the week, Codex at 34% and 12%, each as a chart against even use" loading="lazy"></span>
 <figcaption class="small c-dim"><span class="key sm">⌘5</span> opens Usage.</figcaption>
 </figure>
 </article>
@@ -83,7 +85,7 @@
 </article>
 <article id="plans" class="mcard">
 <h3 class="disp h3">a plan in its own window</h3>
-<p class="prose">An agent's plan waits as Approve Plan, each option with what it leads to. Read Plan opens it in a window beside the workspace, never by itself. Later the header's Plan chip says how it ended: “Plan · approved 14:02”.</p>
+<p class="prose">An agent's plan waits as Approve Plan, each option with what it leads to. Read Plan opens it in a window beside the workspace, never by itself. <span class="key sm">Space</span> and <span class="key sm">1</span>–<span class="key sm">4</span> reach the card from anywhere in the main window, outside a text field. Later the header's Plan chip says how it ended: “Plan approved 14:02”.</p>
 <div class="kk"><span class="ki"><span class="key">⌃⌘P</span>read plan</span><span class="ki"><span class="key">1</span>–<span class="key">4</span>answer</span></div>
 </article>
 </div>
@@ -116,7 +118,7 @@
 </article>
 <article id="notifications" class="mcard">
 <h3 class="disp h3">notifications you can answer</h3>
-<p class="prose">An approval's notification carries Allow Once and Deny, the other choices under Options; a question carries Reply. On the hour, or when you come back, one summary of what finished without you.</p>
+<p class="prose">Each has three lines: the workspace, then what happened and in which project, then what it is about. An approval's notification carries Allow Once and Deny, the other choices under Options; a question carries Reply. On the hour, or when you come back, one summary of what finished without you.</p>
 <div class="kk"><span class="ki c-dim">Settings › Notifications</span></div>
 </article>
 <article id="dictation" class="mcard">

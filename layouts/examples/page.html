@@ -44,7 +44,7 @@
 <div class="row"><span class="b">you</span><span><span class="key sm">C</span></span><span>commit · <span class="c-dim">Assisted-by: Claude Opus 5.5</span></span><span><br></span><span class="c-dim">sulky ws commit shop/round-vat -m "…"</span></div>
 <div class="row"><span class="b">you</span><span><span class="key sm">P</span></span><span><span class="c-green">✓</span> pushed sulky/round-vat · PR #57 open</span><span><br></span><span class="c-dim">sulky ws pr shop/round-vat</span></div>
 <div class="row phase"><span class="c-dim">sulky</span><span><br></span><span class="c-dim">landed in PR #57 – w cleans up</span><span><br></span><span><br></span></div>
-<div class="row"><span class="b">you</span><span><span class="key sm">w</span></span><span>archived · branch deleted · <span class="c-dim">its history stays</span></span><span class="c-dim">idle</span><span class="c-dim">sulky ws prune --yes</span></div>
+<div class="row"><span class="b">you</span><span><span class="key sm">w</span></span><span>archived · branch deleted · <span class="c-dim">its history stays</span></span><span><br></span><span class="c-dim">sulky ws prune --yes</span></div>
 </div>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr)); gap: 32px 64px; align-items: start;">
@@ -77,14 +77,15 @@
 <hr class="hr-strong">
 <div style="display: flex; flex-wrap: wrap; gap: 24px 64px; justify-content: space-between;">
 <h2 class="disp h2" style="max-width: 600px;">a planner hands work to other agents</h2>
-<p class="prose" style="max-width: 560px;">Coupons need per-user limits, tests and docs. Claude on an expensive model plans the rework and proposes two workspaces on cheaper agents; you start them, and approve what they ask. Each lane is one workspace over the same quarter hour, as the Activity view draws it.</p>
+<p class="prose" style="max-width: 560px;">Coupons need per-user limits, tests and docs. Claude on an expensive model plans the rework and proposes two workspaces on cheaper agents; you start them, one by one or all at once, and approve what they ask. Each lane is one workspace over the same quarter hour, as the Activity view draws it.</p>
 </div>
 <div style="display: flex; flex-direction: column; gap: 12px;">
 <p class="lbl">the steps</p>
 <ol class="how">
 <li><span class="key sm">N</span><span class="v">new workspace for the planner, with the whole task as its first prompt</span><span class="cli c-dim">sulky ws new shop plan-coupons -p "Rework coupons: per-user limits, tests, docs. Split it up."</span></li>
-<li><span class="key sm">y</span><span class="v">start a proposal as it was proposed; again for the next one</span><span class="cli c-dim">sulky inbox start wsproposal:w4k8m2q7x3dn</span></li>
-<li><span class="key sm">m</span><span class="v">or change its agent and model before it starts</span><span class="cli c-dim">sulky inbox start w4k8m2q7x3dn --harness opencode</span></li>
+<li><span class="key sm">Y</span><span class="v">start every open proposal of the planner, after one question that lists them</span><span class="cli c-dim">sulky inbox start --all-from shop/plan-coupons</span></li>
+<li><span class="key sm">y</span><span class="v">or start one proposal as it was proposed; again for the next one</span><span class="cli c-dim">sulky inbox start wsproposal:w4k8m2q7x3dn</span></li>
+<li><span class="key sm">m</span><span class="v">or change its agent, model or mode before it starts</span><span class="cli c-dim">sulky inbox start w4k8m2q7x3dn --harness opencode</span></li>
 <li><span class="key sm">a</span><span class="v">allow the test run a workspace asks for</span><span class="cli c-dim">sulky approve</span></li>
 <li><span class="key sm">4</span><span class="v">the Activity view: every workspace as a lane</span><span class="cli c-dim">sulky project activity shop</span></li>
 </ol>
@@ -94,10 +95,9 @@
 <div class="lane">
 <div class="lbl"><span class="b">you</span></div>
 <div class="track">
-<span class="key sm kmk" style="left: 18%;">y</span>
-<span class="key sm kmk" style="left: 21%;">y</span>
+<span class="key sm kmk" style="left: 18%;">Y</span>
 <span class="key sm kmk" style="left: 61%;">a</span>
-<span class="tag" style="left: 23%;">start both proposals</span>
+<span class="tag" style="left: 20%;">start both proposals</span>
 <span class="tag" style="left: 63%;">allow the test run</span>
 </div>
 </div>
@@ -124,7 +124,7 @@
 <div class="lane">
 <div class="lbl"><span class="b">Coupon docs</span><span class="c-dim small">Codex · gpt-6.2-sol</span></div>
 <div class="track">
-<span class="seg" style="left: 21%; width: 49%; background: var(--green);"></span>
+<span class="seg" style="left: 19%; width: 51%; background: var(--green);"></span>
 <span class="mk c-ink" style="left: 66%;">●</span>
 <span class="mk" style="left: 70%;">○</span>
 <span class="tag" style="left: 62%;">commit</span>
@@ -138,13 +138,13 @@
 <p class="lbl">the screen at the key moment</p>
 <div class="term screen"><div class="pad">
 <div class="ln" style="display: flex;"><span style="flex: 1;"><span class="b">PROPOSED    </span> Coupon tests <span class="c-dim">· shop</span></span><span class="c-dim">1m</span></div>
-<div class="ln c-dim">             new workspace on OpenCode · Qwen 3.6 27B:</div>
+<div class="ln c-dim">             new workspace on OpenCode · Qwen 3.6 27B · Plan:</div>
 <div class="ln c-dim">             Write tests for the coupon limits in api/</div>
 <div class="ln" style="display: flex;"><span style="flex: 1;"><span class="b">PROPOSED    </span> Coupon docs <span class="c-dim">· shop</span></span><span class="c-dim">1m</span></div>
 <div class="ln c-dim">             new workspace on Codex · gpt-6.2-sol:</div>
 <div class="ln c-dim">             Document the coupon endpoint in docs/api.md</div>
 <div class="rule"></div>
-<div class="ln"><span class="b">y</span> <span class="c-dim">start ·</span> <span class="b">m</span> <span class="c-dim">agent and model ·</span> <span class="b">x</span> <span class="c-dim">decline</span></div>
+<div class="ln"><span class="b">y</span> <span class="c-dim">start ·</span> <span class="b">Y</span> <span class="c-dim">all 2 ·</span> <span class="b">m</span> <span class="c-dim">agent, model, mode ·</span> <span class="b">x</span> <span class="c-dim">decline</span></div>
 </div></div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 12px;">
@@ -176,7 +176,7 @@
 <tr><td class="mono">off</td><td>The planner gets none of the six tools.</td></tr>
 </tbody>
 </table>
-<p class="small c-dim" style="margin: 0;">While the planner waits on a workspace, that workspace's question stays out of your inbox: the planner will answer it. Approvals, errors and rate limits still reach you.</p>
+<p class="small c-dim" style="margin: 0;">While the planner waits on a workspace, that workspace's question stays out of your inbox, and sends no notification, until the planner's turn ends: the planner will answer it. Approvals, errors and rate limits still reach you.</p>
 </div>
 </div>
 </section>
@@ -317,6 +317,7 @@
 <div class="ln"> </div>
 <div class="ln b">Projects</div>
 <div class="ln c-sig">▼ shop  1 approval · 2 running</div>
+<div class="ln c-dim">  on main · clean</div>
 <div class="ln" style="display: flex;"><span style="width: 30ch;">  Round tax per order</span><span class="c-green" style="flex: 1;">running</span><span class="c-dim">38m</span></div>
 <div class="ln" style="display: flex;"><span style="width: 30ch;">  Coupon tests</span><span class="c-sig" style="flex: 1;">approval</span><span class="c-dim">3m</span></div>
 <div class="ln" style="display: flex;"><span style="width: 30ch;">  Coupon docs</span><span class="c-green" style="flex: 1;">running</span><span class="c-dim">5m</span></div>

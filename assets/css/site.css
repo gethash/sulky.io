@@ -187,10 +187,6 @@ body { margin: 0; }
 .intro { max-width: 600px; font-size: 1.125rem; }
 .feat { gap: 32px 64px; padding: 40px 0; }
 .feat + .feat { border-top: 1px solid var(--border); }
-.shot {
-  width: 100%; max-width: 920px; aspect-ratio: 16 / 9; border: 1px solid var(--border);
-  display: flex; align-items: center; justify-content: center; color: var(--dim); font-size: 0.875rem;
-}
 
 /* home: comparison table on wide screens, cards on phones */
 .cmp tbody th { font-family: var(--brand); font-size: 0.875rem; font-weight: 700; letter-spacing: -0.01em; padding-top: 16px; }

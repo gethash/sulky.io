@@ -415,7 +415,7 @@
 <li><strong>Background reads are blunt.</strong> With filters off, files that need one to compare, such as Git LFS files, may show as changed. sulky does not look inside submodules, so a worktree with a checked-out submodule counts as changed.</li>
 <li><strong>Attribution has gaps.</strong> A shell command's writes get no per-tool hunks, and concurrent writers in one folder can leave a file's attribution incomplete.</li>
 <li><strong>What an agent reports over ACP varies by adapter and version.</strong> sulky records what it observed per version in its probe findings. Nothing updates on its own.</li>
-<li><strong>The first signed macOS release is not published yet.</strong> Notarization and an update between published versions still need verification.</li>
+<li><strong>The Mac app has a short release history.</strong> Every release since v0.1.0 is signed with a Developer ID and notarized; updates come through Sparkle.</li>
 </ul>
 </div>
 </div>
@@ -443,7 +443,7 @@
 <tr><td class="c-dim mono">8</td><th scope="row" class="row">any agent, the same project</th><td>Instructions live in <span class="code">AGENTS.md</span>, MCP servers go to every harness, and what differs between harnesses sits in one table.</td></tr>
 <tr><td class="c-dim mono">9</td><th scope="row" class="row">commits say who helped</th><td>One <span class="code">Assisted-by: &lt;agent&gt; &lt;model&gt;</span> line per agent that worked, never <span class="code">Co-Authored-By</span>. You can turn it off.</td></tr>
 <tr><td class="c-dim mono">10</td><th scope="row" class="row">money and secrets stay visible</th><td>Every session shows how it is billed. A subscription session never gets an API key, keys live only in the keychain, and background reads run no code from your repositories.</td></tr>
-<tr><td class="c-dim mono">11</td><th scope="row" class="row">nothing destructive without you</th><td>Archiving, deleting a branch, pruning, pushing, modes that stop asking and rewinds each need your explicit say. Pushes are never forced.</td></tr>
+<tr><td class="c-dim mono">11</td><th scope="row" class="row">nothing destructive without you</th><td>Archiving, deleting a branch, pruning, pushing, modes that stop asking and rewinds each need your explicit say. Pushes are never forced. One setting is your say in advance: a project's <span class="code">archive_landed</span>, off by default, lets the daemon archive a workspace whose work landed.</td></tr>
 </tbody>
 </table>
 </div>

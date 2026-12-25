@@ -81,6 +81,7 @@
 <ul class="flat">
 <li><b>one rule set across four agents.</b> Approval policies are written once, by command, path or tool, and apply to Claude Code, Codex, OpenCode and Antigravity.</li>
 <li><b>one inbox across agents and projects.</b> Not only Claude’s sessions: every agent sulky runs, every project.</li>
+<li><b>agents that hand work to agents.</b> A planner agent proposes workspaces on other agents and models; you start them one by one or all at once. One prompt can also start the same workspace in several projects.</li>
 <li><b>sessions that outlive the daemon, by design.</b> A shim per session owns the agent and its event log, and a restarted daemon rebuilds its state from that log.</li>
 <li><b>hand off and reclaim.</b> Each of the four agents can be taken over in its own CLI and loaded back with its context.</li>
 <li><b>a rewind that destroys nothing.</b> Restored files go into a new <span class="code">&lt;name&gt;-before-rewind</span> workspace, and the current state stays where it was.</li>

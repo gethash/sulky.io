@@ -35,8 +35,8 @@
 <article id="new-workspace" class="feat" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));">
 <div style="display: flex; flex-direction: column; gap: 18px;">
 <div style="display: flex; align-items: center; gap: 18px;"><span class="key lg">N</span><h3 class="disp h3">new workspace</h3></div>
-<p class="prose">A worktree per task. A project can hold several repos; a workspace gets a worktree in each, on the branch <span class="code">sulky/&lt;name&gt;</span>, with its own block of ports, its terminals and your setup script. It can also work on an existing branch, or straight in the project folder, which is where a repo without its first commit starts.</p>
-<p class="small c-dim" style="margin: 0;"><span class="code">sulky ws new shop -p "Add a coupon endpoint"</span></p>
+<p class="prose">A worktree per task. A project can hold several repos; a workspace gets a worktree in each, on the branch <span class="code">sulky/&lt;name&gt;</span>, with its own block of ports, its terminals and your setup script. It can also work on an existing branch, or straight in the project folder, which is where a repo without its first commit starts. The first prompt names the branch, or you type a name in the branch field (<span class="key sm">ctrl+r</span>). Enter with nothing typed creates the workspace at once and starts no agent; the first prompt you send names the branch and starts it. Give several projects, comma-separated, and one prompt starts the same workspace in each.</p>
+<p class="small c-dim" style="margin: 0;"><span class="code">sulky ws new shop -p "Add a coupon endpoint"</span> · <span class="code">sulky ws new site-a,site-b -p "…"</span></p>
 </div>
 <div class="term screen"><div class="pad">
 <div class="ln"><span class="b">new workspace</span>   shop <span class="c-dim">← →</span></div>
@@ -44,10 +44,11 @@
 <div class="ln"> </div>
 <div class="ln"><span class="c-cyan b">»</span> Add a coupon endpoint with per-user limits</div>
 <div class="ln"> </div>
-<div class="ln c-dim">sulky/add-a-coupon-endpoint in site and api</div>
+<div class="ln c-dim">sulky/add-a-coupon-endpoint · from the prompt</div>
+<div class="ln c-dim">in site and api</div>
 <div class="ln c-dim">setup: npm ci · ports 20040–20049 · copies .env</div>
 <div class="rule"></div>
-<div class="ln"><span class="b">enter</span> <span class="c-dim">create ·</span> <span class="b">tab</span> <span class="c-dim">place ·</span> <span class="b">esc</span> <span class="c-dim">cancel</span></div>
+<div class="ln"><span class="b">enter</span> <span class="c-dim">create ·</span> <span class="b">tab</span> <span class="c-dim">place ·</span> <span class="b">ctrl+r</span> <span class="c-dim">name ·</span> <span class="b">esc</span> <span class="c-dim">cancel</span></div>
 </div></div>
 </article>
 
@@ -64,8 +65,7 @@
 <div class="ln">Round tax once per order <span class="c-dim">· 35 lines</span></div>
 <div class="ln c-dim"><span class="c-ink">i</span> read plan · <span class="c-ink">a</span> exit plan, keep asking · <span class="c-ink">x</span> keep planning</div>
 <div class="rule"></div>
-<div class="ln"> <span class="c-dim">┌</span> Read src/cart/tax.ts</div>
-<div class="ln"> <span class="c-dim">└</span> Grep "lineTax" in src/</div>
+<div class="ln"> <span class="c-dim">└</span> 1 read · 1 search · 40s</div>
 <div class="ln c-dim"> ▤ plan · Round tax once per order</div>
 </div></div>
 </article>
@@ -107,7 +107,7 @@
 <article id="planner" class="feat" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));">
 <div style="display: flex; flex-direction: column; gap: 18px;">
 <div style="display: flex; align-items: center; gap: 18px;"><span class="key lg">y</span><h3 class="disp h3">agents that hand work to agents</h3></div>
-<p class="prose">A planning agent on an expensive model can split the work and propose workspaces on other harnesses and models. Each proposal waits in your inbox with its agent, model, prompt and the mode it starts in, so “plan first” is a setting, not a line in the prompt. <span class="key sm">y</span> starts it, <span class="key sm">m</span> changes agent, model or mode first, <span class="key sm">x</span> declines with a reason. A mode that asks less than your project never starts by itself. The planner then prompts its workspaces, waits for them and reads their answers.</p>
+<p class="prose">A planning agent on an expensive model can split the work and propose workspaces on other harnesses and models. Each proposal waits in your inbox with its agent, model, prompt and the mode it starts in, so “plan first” is a setting, not a line in the prompt. <span class="key sm">y</span> starts it, <span class="key sm">Y</span> starts all of a planner's open proposals after one question that lists them, <span class="key sm">m</span> changes agent, model or mode first, <span class="key sm">x</span> declines with a reason. A mode that asks less than your project never starts by itself. When two or more of its started workspaces wait for you, the Mac app shows them as one inbox row under their planner. The planner then prompts its workspaces, waits for them and reads their answers.</p>
 </div>
 <div class="term screen"><div class="pad">
 <div class="ln" style="display: flex;"><span style="flex: 1;"><span class="b">PROPOSED    </span> Coupon tests <span class="c-dim">· shop</span></span><span class="c-dim">1m</span></div>
@@ -117,14 +117,14 @@
 <div class="ln c-dim">             new workspace on Codex · gpt-6.2-sol:</div>
 <div class="ln c-dim">             Document the coupon endpoint in docs/api.md</div>
 <div class="rule"></div>
-<div class="ln"><span class="b">y</span> <span class="c-dim">start ·</span> <span class="b">m</span> <span class="c-dim">agent, model, mode ·</span> <span class="b">x</span> <span class="c-dim">decline</span></div>
+<div class="ln"><span class="b">y</span> <span class="c-dim">start ·</span> <span class="b">Y</span> <span class="c-dim">all 2 ·</span> <span class="b">m</span> <span class="c-dim">agent, model, mode ·</span> <span class="b">x</span> <span class="c-dim">decline</span></div>
 </div></div>
 </article>
 
 <article id="commit" class="feat" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));">
 <div style="display: flex; flex-direction: column; gap: 18px;">
 <div style="display: flex; align-items: center; gap: 12px;"><span class="key lg">C</span><span class="key lg">P</span><h3 class="disp h3" style="margin-left: 6px;">commit, pull request</h3></div>
-<p class="prose"><span class="key sm">C</span> commits a workspace with an Assisted-by line for each agent that worked in it; files from <span class="code">copy_files</span>, such as <span class="code">.env</span>, never go in. <span class="key sm">P</span> pushes and opens one pull request per repo on GitHub, GitLab or Forgejo, through their APIs. sulky warns when two workspaces change the same files, and cleans up once the work landed: <span class="key sm">W</span> prunes what landed and, if you ask, purges the history of old archives.</p>
+<p class="prose"><span class="key sm">C</span> commits a workspace with an Assisted-by line for each agent that worked in it; files from <span class="code">copy_files</span>, such as <span class="code">.env</span>, never go in. <span class="key sm">P</span> pushes and opens one pull request per repo on GitHub, GitLab or Forgejo, through their APIs. sulky warns when two workspaces change the same files, and cleans up once the work landed: <span class="key sm">W</span> prunes what landed and, if you ask, purges the history of old archives. A project can also ask the daemon to archive landed workspaces on its own (<span class="code">archive_landed</span>, never by default); in the Mac app a landed workspace that passes the checks archives in one step, with Undo. If a push of an agent's proposal is rejected, sulky says why and sends the reason back to the agent (<span class="key sm">b</span> in the terminal UI, Send to Agent in the app); it never force-pushes.</p>
 </div>
 <div class="term screen"><div class="pad">
 <div class="ln"><span class="b">commit</span>  3 files <span class="c-dim">· leaves out .env</span></div>
@@ -226,7 +226,7 @@
 <div style="display: flex; flex-direction: column; gap: 14px;">
 <h3 class="disp h3">terminal UI</h3>
 <p class="small mono c-dim" style="margin: 0;">sulky ui</p>
-<p class="prose">Inbox, Board, Git and Activity in any terminal, over SSH as well. Every action is a key, and <span class="key sm">?</span> lays them all over the screen.</p>
+<p class="prose">Inbox, Board, Git and Activity in any terminal, over SSH as well. Every action is a key, and <span class="key sm">?</span> lays them all over the screen. <span class="key sm">T</span> lists a workspace's turns as an outline to jump from, and <span class="key sm">Z</span> sends the agent's <span class="code">/compact</span>.</p>
 <a href="/docs/tui/" class="link brand small">terminal UI docs</a>
 </div>
 <div style="display: flex; flex-direction: column; gap: 14px;">
@@ -242,7 +242,7 @@
 <a href="/docs/app/" class="link brand small">mac app docs</a>
 </div>
 </div>
-<div class="shot" style="width: 100%; max-width: 920px; aspect-ratio: 16 / 9; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--dim); font-size: 0.875rem;">Screenshot of the Mac app</div>
+<span class="frame" style="max-width: min(920px, 100%);"><img class="hv-shot" src="/img/mac/hero.webp" width="1080" height="677" alt="sulky's main window: the inbox with an approval selected" loading="lazy"></span>
 <p class="prose c-dim" style="max-width: 760px;">On Linux, the daemon, the CLI and the terminal UI run headless as a systemd user unit. You reach them over SSH, notifications go out through ntfy, and the Mac app can connect to them too.</p>
 </section>
 
