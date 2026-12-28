@@ -9,7 +9,7 @@ Every page is paper (light); only a crop of a real terminal or TUI screen keeps 
 | Path | Holds |
 | --- | --- |
 | `content/` | front matter of the pages; the docs pages are generated from sulky's Markdown (`content/docs/`) |
-| `layouts/` | templates: `baseof.html` (the frame), `_partials/` (head, the site and docs headers and footers, scripts), one folder per page, `404.html` |
+| `layouts/` | templates: `baseof.html` (the frame), `_partials/` (head, the site and docs headers, the footer, scripts), one folder per page, `404.html` |
 | `assets/css/`, `assets/js/` | the styles (`site.css` for every page, `docs.css` for the docs) and scripts, fingerprinted by Hugo |
 | `static/` | the wordmarks and icons (`img/`), the font (`fonts/`), `CNAME` |
 | `data/release.json` | the release the Download page shows; written by `scripts/release-json.sh`, not committed |

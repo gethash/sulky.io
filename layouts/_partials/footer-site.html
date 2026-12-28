@@ -1,7 +1,9 @@
 {{- /* The site footer: the logo and the two ways out (download, source), the pages in
-four sections, and a base line. The logo is the paper logo without its glow, which on
-paper reads as blur. */ -}}
+four sections, and a base line, on every page. It links the imprint, which must be
+reachable from every page (§ 5 DDG). The logo is the paper logo without its glow, which
+on paper reads as blur. */ -}}
 {{- $is404 := eq .Kind "404" -}}
+{{- $key := partial "pagekey.html" . -}}
 <footer class="foot">
 <div class="wrap">
 <hr class="hr-strong">
@@ -49,8 +51,8 @@ paper reads as blur. */ -}}
 <h2 class="foot-h"><span class="c-dim">4</span>site</h2>
 <ul>
 <li><a href="/download/">download</a></li>
-<li><a href="/imprint/">imprint</a></li>
-<li><a href="/privacy/">privacy</a></li>
+<li><a href="/imprint/"{{ if eq $key "imprint" }} aria-current="page"{{ end }}>imprint</a></li>
+<li><a href="/privacy/"{{ if eq $key "privacy" }} aria-current="page"{{ end }}>privacy</a></li>
 </ul>
 </div>
 </nav>
